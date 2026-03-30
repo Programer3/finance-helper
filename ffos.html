@@ -1,0 +1,2233 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FFOS v4.0 — Founder Financial Operating System</title>
+    <meta name="description"
+        content="Production-grade financial intelligence dashboard for founders, investors, and startup operators. SaaS metrics, Indian market context, cohort analysis.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Fira+Code:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-card: rgba(26, 26, 46, 0.85);
+            --bg-card-hover: #1f1f35;
+            --bg-input: #16162a;
+            --border: rgba(42, 42, 69, 0.7);
+            --border-focus: #6c5ce7;
+            --text-primary: #e8e8f0;
+            --text-secondary: #9090b0;
+            --text-muted: #606080;
+            --accent: #6c5ce7;
+            --accent2: #a29bfe;
+            --accent3: #fd79a8;
+            --success: #00cec9;
+            --success-bg: rgba(0, 206, 201, .1);
+            --warning: #fdcb6e;
+            --warning-bg: rgba(253, 203, 110, .1);
+            --danger: #ff6b6b;
+            --danger-bg: rgba(255, 107, 107, .1);
+            --info: #74b9ff;
+            --info-bg: rgba(116, 185, 255, .1);
+            --grad1: linear-gradient(135deg, #6c5ce7, #a29bfe);
+            --grad-s: linear-gradient(135deg, #00cec9, #55efc4);
+            --grad-d: linear-gradient(135deg, #ff6b6b, #fd79a8);
+            --grad-w: linear-gradient(135deg, #fdcb6e, #ffeaa7);
+            --shadow: 0 4px 20px rgba(0, 0, 0, .4);
+            --shadow-glow: 0 0 30px rgba(108, 92, 231, .15);
+            --r-sm: 8px;
+            --r-md: 12px;
+            --r-lg: 16px;
+            --tr: all .3s cubic-bezier(.4, 0, .2, 1)
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #f0f2f8;
+            --bg-secondary: #fff;
+            --bg-card: rgba(255, 255, 255, .9);
+            --bg-card-hover: #f0f0f8;
+            --bg-input: #f0f0f8;
+            --border: rgba(200, 200, 220, .6);
+            --text-primary: #1a1a2e;
+            --text-secondary: #555570;
+            --text-muted: #999;
+            --shadow: 0 4px 20px rgba(0, 0, 0, .08);
+            --shadow-glow: 0 0 30px rgba(108, 92, 231, .06)
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        html {
+            font-size: 14px;
+            scroll-behavior: smooth;
+            -webkit-font-smoothing: antialiased
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary)
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent)
+        }
+
+        /* NAV */
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(10, 10, 15, .88);
+            backdrop-filter: blur(24px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 1.5rem
+        }
+
+        [data-theme="light"] .nav {
+            background: rgba(255, 255, 255, .92)
+        }
+
+        .nav-inner {
+            max-width: 1480px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 56px
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 900;
+            font-size: 1.15rem;
+            background: var(--grad1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text
+        }
+
+        .nav-brand-icon {
+            width: 30px;
+            height: 30px;
+            background: var(--grad1);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: .9rem;
+            -webkit-text-fill-color: #fff
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 2px;
+            overflow-x: auto;
+            padding: 4px 0;
+            scrollbar-width: none
+        }
+
+        .nav-tabs::-webkit-scrollbar {
+            display: none
+        }
+
+        .nav-tab {
+            padding: 6px 14px;
+            border: none;
+            background: 0 0;
+            color: var(--text-secondary);
+            font-size: .78rem;
+            font-weight: 600;
+            border-radius: var(--r-sm);
+            cursor: pointer;
+            transition: var(--tr);
+            white-space: nowrap;
+            font-family: inherit
+        }
+
+        .nav-tab:hover {
+            color: var(--text-primary);
+            background: rgba(108, 92, 231, .1)
+        }
+
+        .nav-tab.active {
+            color: #fff;
+            background: var(--accent)
+        }
+
+        .nav-actions {
+            display: flex;
+            gap: 6px
+        }
+
+        .theme-toggle,
+        .mobile-menu-btn {
+            width: 34px;
+            height: 34px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            border-radius: var(--r-sm);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            transition: var(--tr);
+            color: var(--text-primary)
+        }
+
+        .theme-toggle:hover,
+        .mobile-menu-btn:hover {
+            border-color: var(--accent);
+            background: rgba(108, 92, 231, .1)
+        }
+
+        .mobile-menu-btn {
+            display: none
+        }
+
+        /* MAIN */
+        .main {
+            max-width: 1480px;
+            margin: 0 auto;
+            padding: 72px 1.5rem 2rem
+        }
+
+        .page {
+            display: none;
+            animation: fadeUp .35s ease
+        }
+
+        .page.active {
+            display: block
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        .section-header {
+            margin-bottom: 1.5rem
+        }
+
+        .section-title {
+            font-size: 1.7rem;
+            font-weight: 900;
+            background: var(--grad1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: .3rem
+        }
+
+        .section-sub {
+            color: var(--text-secondary);
+            font-size: .9rem
+        }
+
+        /* CARDS */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--r-lg);
+            padding: 1.4rem;
+            transition: var(--tr);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden
+        }
+
+        .card:hover {
+            border-color: rgba(108, 92, 231, .3);
+            box-shadow: var(--shadow-glow)
+        }
+
+        .card-hdr {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            padding-bottom: .7rem;
+            border-bottom: 1px solid var(--border)
+        }
+
+        .card-ttl {
+            font-size: .95rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .badge {
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: .65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .3px
+        }
+
+        .badge-s {
+            background: var(--success-bg);
+            color: var(--success)
+        }
+
+        .badge-w {
+            background: var(--warning-bg);
+            color: var(--warning)
+        }
+
+        .badge-d {
+            background: var(--danger-bg);
+            color: var(--danger)
+        }
+
+        .badge-i {
+            background: var(--info-bg);
+            color: var(--info)
+        }
+
+        /* METRICS */
+        .mgrid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: .85rem;
+            margin-bottom: 1.5rem
+        }
+
+        .mcard {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--r-md);
+            padding: 1.1rem;
+            transition: var(--tr);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px)
+        }
+
+        .mcard::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--grad1);
+            opacity: 0;
+            transition: var(--tr)
+        }
+
+        .mcard:hover::before {
+            opacity: 1
+        }
+
+        .mcard:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow)
+        }
+
+        .mcard.danger {
+            border-color: rgba(255, 107, 107, .35)
+        }
+
+        .mcard.danger::before {
+            background: var(--grad-d);
+            opacity: 1
+        }
+
+        .mcard.success {
+            border-color: rgba(0, 206, 201, .35)
+        }
+
+        .mcard.success::before {
+            background: var(--grad-s);
+            opacity: 1
+        }
+
+        .mcard.warning {
+            border-color: rgba(253, 203, 110, .35)
+        }
+
+        .mcard.warning::before {
+            background: var(--grad-w);
+            opacity: 1
+        }
+
+        .mlbl {
+            font-size: .7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            font-weight: 700;
+            margin-bottom: .4rem;
+            display: flex;
+            align-items: center;
+            gap: 5px
+        }
+
+        .mval {
+            font-size: 1.4rem;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            margin-bottom: .15rem
+        }
+
+        .msub {
+            font-size: .7rem;
+            color: var(--text-secondary)
+        }
+
+        .tip {
+            position: relative;
+            cursor: help;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: var(--border);
+            font-size: .55rem;
+            font-weight: 800;
+            color: var(--text-muted)
+        }
+
+        .tip:hover::after {
+            content: attr(data-t);
+            position: absolute;
+            bottom: calc(100% + 6px);
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+            padding: 8px 12px;
+            border-radius: var(--r-sm);
+            font-size: .72rem;
+            font-weight: 400;
+            white-space: normal;
+            min-width: 200px;
+            max-width: 300px;
+            z-index: 100;
+            box-shadow: var(--shadow);
+            text-align: left;
+            line-height: 1.4
+        }
+
+        /* FORMS */
+        .fgrid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: .85rem
+        }
+
+        .fg {
+            display: flex;
+            flex-direction: column;
+            gap: 5px
+        }
+
+        .flbl {
+            font-size: .78rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 5px
+        }
+
+        .finput,
+        .fselect {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: var(--r-sm);
+            padding: 9px 12px;
+            color: var(--text-primary);
+            font-size: .88rem;
+            font-family: inherit;
+            transition: var(--tr);
+            outline: 0;
+            width: 100%
+        }
+
+        .finput:focus,
+        .fselect:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(108, 92, 231, .15)
+        }
+
+        .finput::placeholder {
+            color: var(--text-muted)
+        }
+
+        .iu {
+            position: relative
+        }
+
+        .iu .finput {
+            padding-right: 45px
+        }
+
+        .iu-u {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: .72rem;
+            color: var(--text-muted);
+            font-weight: 700
+        }
+
+        /* BUTTONS */
+        .btn {
+            padding: 9px 18px;
+            border: none;
+            border-radius: var(--r-sm);
+            font-size: .82rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: var(--tr);
+            display: inline-flex;
+            align-items: center;
+            gap: 7px
+        }
+
+        .btn-p {
+            background: var(--grad1);
+            color: #fff
+        }
+
+        .btn-p:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow);
+            opacity: .92
+        }
+
+        .btn-s {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-primary)
+        }
+
+        .btn-s:hover {
+            border-color: var(--accent)
+        }
+
+        .btn-ok {
+            background: var(--grad-s);
+            color: #0a0a0f
+        }
+
+        .btn-dg {
+            background: var(--grad-d);
+            color: #fff
+        }
+
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: .72rem
+        }
+
+        .btn-lg {
+            padding: 12px 24px;
+            font-size: .95rem
+        }
+
+        .btngrp {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap
+        }
+
+        /* CHARTS */
+        .cgrid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+            gap: 1.2rem;
+            margin-bottom: 1.5rem
+        }
+
+        .cbox {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--r-lg);
+            padding: 1.3rem;
+            backdrop-filter: blur(10px)
+        }
+
+        .cttl {
+            font-size: .85rem;
+            font-weight: 700;
+            margin-bottom: .8rem;
+            display: flex;
+            align-items: center;
+            gap: 7px
+        }
+
+        .cwrap {
+            position: relative;
+            height: 280px
+        }
+
+        /* TABLES */
+        .tcontainer {
+            overflow-x: auto;
+            border-radius: var(--r-md);
+            border: 1px solid var(--border)
+        }
+
+        .dtable {
+            width: 100%;
+            border-collapse: collapse
+        }
+
+        .dtable th {
+            background: var(--bg-input);
+            padding: 10px 14px;
+            text-align: left;
+            font-size: .72rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: .4px;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0
+        }
+
+        .dtable td {
+            padding: 9px 14px;
+            font-size: .82rem;
+            border-bottom: 1px solid var(--border)
+        }
+
+        .dtable tr:hover td {
+            background: var(--bg-card-hover)
+        }
+
+        .dtable tr:last-child td {
+            border-bottom: none
+        }
+
+        /* RETURNS */
+        .calc-r {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: var(--r-md);
+            padding: 1.3rem;
+            text-align: center
+        }
+
+        .calc-rv {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: var(--grad-s);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text
+        }
+
+        .calc-rl {
+            font-size: .78rem;
+            color: var(--text-secondary);
+            margin-top: 3px
+        }
+
+        /* KNOWLEDGE */
+        .tcard {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--r-md);
+            padding: 1.1rem;
+            margin-bottom: .6rem;
+            transition: var(--tr);
+            backdrop-filter: blur(10px)
+        }
+
+        .tcard:hover {
+            border-color: rgba(108, 92, 231, .3)
+        }
+
+        .tname {
+            font-weight: 700;
+            color: var(--accent2);
+            font-size: .95rem
+        }
+
+        .tcat {
+            font-size: .65rem;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            color: var(--text-muted);
+            margin-top: 1px
+        }
+
+        .tdef {
+            margin-top: .4rem;
+            font-size: .82rem;
+            color: var(--text-secondary);
+            line-height: 1.5
+        }
+
+        .tformula {
+            margin-top: .4rem;
+            font-family: 'Fira Code', monospace;
+            font-size: .75rem;
+            background: var(--bg-input);
+            padding: 5px 10px;
+            border-radius: var(--r-sm);
+            color: var(--success);
+            display: inline-block
+        }
+
+        .timp {
+            margin-top: .4rem;
+            font-size: .75rem;
+            color: var(--text-secondary);
+            font-style: italic
+        }
+
+        /* CHEAT */
+        .chgrid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: .85rem
+        }
+
+        .chcard {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--r-md);
+            padding: 1.1rem;
+            transition: var(--tr);
+            backdrop-filter: blur(10px)
+        }
+
+        .chcard:hover {
+            border-color: rgba(108, 92, 231, .3);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow)
+        }
+
+        .ch-abbr {
+            font-size: 1.05rem;
+            font-weight: 900;
+            color: var(--accent)
+        }
+
+        .ch-name {
+            font-size: .82rem;
+            font-weight: 600
+        }
+
+        .ch-form {
+            font-family: 'Fira Code', monospace;
+            font-size: .72rem;
+            color: var(--success);
+            background: var(--bg-input);
+            padding: 3px 7px;
+            border-radius: 4px;
+            margin-top: 5px;
+            display: inline-block
+        }
+
+        .ch-exp {
+            font-size: .75rem;
+            color: var(--text-secondary);
+            margin-top: 5px
+        }
+
+        .ch-inv {
+            font-size: .7rem;
+            color: var(--warning);
+            margin-top: 3px;
+            font-style: italic
+        }
+
+        /* MARKET */
+        .mrgrid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+            gap: .85rem
+        }
+
+        .rcard {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--r-md);
+            padding: 1rem;
+            text-align: center;
+            transition: var(--tr);
+            backdrop-filter: blur(10px)
+        }
+
+        .rcard:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow)
+        }
+
+        .r-icon {
+            font-size: 1.4rem;
+            margin-bottom: .4rem
+        }
+
+        .r-name {
+            font-size: .78rem;
+            color: var(--text-secondary);
+            font-weight: 600
+        }
+
+        .r-val {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--success);
+            margin-top: 3px
+        }
+
+        .r-sub {
+            font-size: .65rem;
+            color: var(--text-muted)
+        }
+
+        /* SEARCH */
+        .sbar {
+            display: flex;
+            gap: 7px;
+            margin-bottom: 1.2rem;
+            flex-wrap: wrap
+        }
+
+        .sbar .finput {
+            flex: 1;
+            min-width: 220px
+        }
+
+        .fpills {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            margin-bottom: .85rem
+        }
+
+        .fpill {
+            padding: 4px 11px;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            font-size: .72rem;
+            cursor: pointer;
+            transition: var(--tr);
+            background: 0 0;
+            color: var(--text-secondary);
+            font-family: inherit
+        }
+
+        .fpill:hover,
+        .fpill.active {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: rgba(108, 92, 231, .1)
+        }
+
+        /* BANNERS */
+        .wbanner {
+            background: var(--danger-bg);
+            border: 1px solid rgba(255, 107, 107, .3);
+            border-radius: var(--r-md);
+            padding: .85rem 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 1rem;
+            font-size: .82rem;
+            color: var(--danger)
+        }
+
+        .ibanner {
+            background: var(--info-bg);
+            border: 1px solid rgba(116, 185, 255, .3);
+            border-radius: var(--r-md);
+            padding: .85rem 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 1rem;
+            font-size: .82rem;
+            color: var(--info)
+        }
+
+        .sbanner {
+            background: var(--success-bg);
+            border: 1px solid rgba(0, 206, 201, .3);
+            border-radius: var(--r-md);
+            padding: .85rem 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 1rem;
+            font-size: .82rem;
+            color: var(--success)
+        }
+
+        /* TABS */
+        .tabbtn-wrap {
+            display: flex;
+            gap: 3px;
+            background: var(--bg-input);
+            padding: 3px;
+            border-radius: var(--r-sm);
+            margin-bottom: 1rem;
+            max-width: 400px
+        }
+
+        .tabbtn {
+            flex: 1;
+            padding: 7px 10px;
+            border: none;
+            background: 0 0;
+            color: var(--text-secondary);
+            font-size: .78rem;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: var(--tr);
+            font-family: inherit
+        }
+
+        .tabbtn.active {
+            background: var(--accent);
+            color: #fff
+        }
+
+        /* TOAST */
+        .toast-container {
+            position: fixed;
+            top: 70px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 8px
+        }
+
+        .toast {
+            padding: 10px 16px;
+            border-radius: var(--r-sm);
+            font-size: .82rem;
+            font-weight: 500;
+            animation: slideIn .3s ease;
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            box-shadow: var(--shadow);
+            max-width: 350px
+        }
+
+        .toast.success {
+            border-color: rgba(0, 206, 201, .4);
+            background: rgba(0, 206, 201, .15)
+        }
+
+        .toast.error {
+            border-color: rgba(255, 107, 107, .4);
+            background: rgba(255, 107, 107, .15)
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(30px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0)
+            }
+        }
+
+        /* RESPONSIVE */
+        @media(max-width:768px) {
+            .nav-tabs {
+                display: none
+            }
+
+            .main {
+                padding: 68px 1rem 1rem
+            }
+
+            .mgrid {
+                grid-template-columns: repeat(2, 1fr)
+            }
+
+            .cgrid {
+                grid-template-columns: 1fr
+            }
+
+            .fgrid {
+                grid-template-columns: 1fr
+            }
+
+            .chgrid {
+                grid-template-columns: 1fr
+            }
+
+            .cwrap {
+                height: 220px
+            }
+
+            .mobile-menu-btn {
+                display: block
+            }
+        }
+
+        @media(max-width:480px) {
+            .mgrid {
+                grid-template-columns: 1fr
+            }
+
+            html {
+                font-size: 13px
+            }
+        }
+
+        @media print {
+            .nav {
+                display: none
+            }
+
+            .main {
+                padding-top: 0
+            }
+        }
+
+        /* ANIMATIONS */
+        @keyframes glow {
+
+            0%,
+            100% {
+                box-shadow: 0 0 5px rgba(108, 92, 231, .2)
+            }
+
+            50% {
+                box-shadow: 0 0 20px rgba(108, 92, 231, .4)
+            }
+        }
+
+        .glow {
+            animation: glow 2s ease-in-out infinite
+        }
+
+        .mval.updating {
+            animation: pulse .3s ease
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: .5
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- TOAST CONTAINER -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- NAV -->
+    <nav class="nav">
+        <div class="nav-inner">
+            <div class="nav-brand">
+                <div class="nav-brand-icon">💰</div><span>FFOS v4.0</span>
+            </div>
+            <div class="nav-tabs" id="navTabs">
+                <button class="nav-tab active" data-page="dashboard">📊 Dashboard</button>
+                <button class="nav-tab" data-page="inputs">⚙️ Inputs</button>
+                <button class="nav-tab" data-page="projections">📈 Projections</button>
+                <button class="nav-tab" data-page="returns">🧮 Returns</button>
+                <button class="nav-tab" data-page="cohort">👥 Cohorts</button>
+                <button class="nav-tab" data-page="knowledge">📚 Knowledge</button>
+                <button class="nav-tab" data-page="cheatsheet">🎯 Cheat Sheet</button>
+                <button class="nav-tab" data-page="market">🇮🇳 Market</button>
+                <button class="nav-tab" data-page="io">📁 Import/Export</button>
+            </div>
+            <div class="nav-actions">
+                <button class="theme-toggle" id="themeToggle" title="Toggle Theme">🌙</button>
+                <button class="mobile-menu-btn" id="mobileMenu" title="Menu">☰</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MOBILE NAV OVERLAY -->
+    <div id="mobileOverlay"
+        style="display:none;position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.8);backdrop-filter:blur(10px)">
+        <div style="padding:80px 2rem 2rem;display:flex;flex-direction:column;gap:8px" id="mobileNavList"></div>
+    </div>
+
+    <main class="main">
+
+        <!-- ========== DASHBOARD ========== -->
+        <div class="page active" id="page-dashboard">
+            <div class="section-header">
+                <h1 class="section-title">📊 Financial Command Center</h1>
+                <p class="section-sub">Real-time startup metrics • Auto-calculated from your inputs</p>
+            </div>
+            <div id="warningBanners"></div>
+            <div class="mgrid" id="dashMetrics"></div>
+            <div class="cgrid">
+                <div class="cbox">
+                    <div class="cttl">📈 12-Month MRR Projection</div>
+                    <div class="cwrap"><canvas id="cMRR"></canvas></div>
+                </div>
+                <div class="cbox">
+                    <div class="cttl">💵 Cash Runway & Burn</div>
+                    <div class="cwrap"><canvas id="cRunway"></canvas></div>
+                </div>
+                <div class="cbox">
+                    <div class="cttl">📊 ARR 5-Year Growth</div>
+                    <div class="cwrap"><canvas id="cARR5"></canvas></div>
+                </div>
+                <div class="cbox">
+                    <div class="cttl">🍩 Revenue vs Expenses</div>
+                    <div class="cwrap"><canvas id="cRevExp"></canvas></div>
+                </div>
+                <div class="cbox">
+                    <div class="cttl">🔥 Burn vs Net Cash Flow</div>
+                    <div class="cwrap"><canvas id="cBurnCF"></canvas></div>
+                </div>
+                <div class="cbox">
+                    <div class="cttl">📊 LTV:CAC Distribution</div>
+                    <div class="cwrap"><canvas id="cLTVCAC"></canvas></div>
+                </div>
+                <div class="cbox">
+                    <div class="cttl">📉 Equity Dilution Over Rounds</div>
+                    <div class="cwrap"><canvas id="cDilution"></canvas></div>
+                </div>
+                <div class="cbox">
+                    <div class="cttl">🎯 Startup Health Radar</div>
+                    <div class="cwrap"><canvas id="cRadar"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== INPUTS ========== -->
+        <div class="page" id="page-inputs">
+            <div class="section-header">
+                <h1 class="section-title">⚙️ Input Parameters</h1>
+                <p class="section-sub">Enter your startup's financial data • All metrics auto-calculate</p>
+            </div>
+            <div class="btngrp" style="margin-bottom:1.2rem">
+                <button class="btn btn-p" onclick="F.loadSample()">🎲 Load Sample Data</button>
+                <button class="btn btn-s" onclick="F.resetDefaults()">🔄 Reset Defaults</button>
+                <button class="btn btn-ok" onclick="F.recalc()">⚡ Recalculate</button>
+            </div>
+            <!-- Revenue -->
+            <div class="card" style="margin-bottom:1.2rem">
+                <div class="card-hdr">
+                    <div class="card-ttl">💰 Revenue & Growth</div><span class="badge badge-i">Core</span>
+                </div>
+                <div class="fgrid">
+                    <div class="fg"><label class="flbl">Monthly Revenue (MRR) <span class="tip"
+                                data-t="Monthly Recurring Revenue from subscriptions">?</span></label>
+                        <div class="iu"><input type="number" class="finput" id="i_mrr" value="500000"
+                                oninput="F.recalc()"><span class="iu-u">₹/mo</span></div>
+                    </div>
+                    <div class="fg"><label class="flbl">MRR Growth Rate <span class="tip"
+                                data-t="Month-over-month growth %">?</span></label>
+                        <div class="iu"><input type="number" class="finput" id="i_mrr_g" value="12" step="0.1"
+                                oninput="F.recalc()"><span class="iu-u">%/mo</span></div>
+                    </div>
+                    <div class="fg"><label class="flbl">Total Customers <span class="tip"
+                                data-t="Current paying customers">?</span></label><input type="number" class="finput"
+                            id="i_cust" value="200" oninput="F.recalc()"></div>
+                    <div class="fg"><label class="flbl">GMV <span class="tip"
+                                data-t="Total value of goods sold through platform">?</span></label>
+                        <div class="iu"><input type="number" class="finput" id="i_gmv" value="5000000"
+                                oninput="F.recalc()"><span class="iu-u">₹/mo</span></div>
+                    </div>
+                    <div class="fg"><label class="flbl">Take Rate <span class="tip"
+                                data-t="Commission % on GMV">?</span></label>
+                        <div class="iu"><input type="number" class="finput" id="i_take" value="10" step="0.1"
+                                oninput="F.recalc()"><span class="iu-u">%</span></div>
+                    </div>
+                    <div class="fg"><label class="flbl">Net Dollar Retention <span class="tip"
+                                data-t="Revenue retained + expansion from existing customers">?</span></label>
+                        <div class="iu"><input type="number" class="finput" id="i_ndr" value="115"
+                                oninput="F.recalc()"><span class="iu-u">%</span></div>
+                    </div>
+                </div>
+            </div>
+            <!-- Unit Economics -->
+            <div class="card" style="margin-bottom:1.2rem">
+                <div class="card-hdr">
+                    <div class="card-ttl">📐 Unit Economics</div><span class="badge badge-s">Key Ratios</span>
+                </div>
+                <div class="fgrid">
+                    <div class="fg"><label class="flbl">CAC <span class="tip"
+                                data-t="Customer Acquisition Cost">?</span></label>
+                        <div class="iu"><input type="number" class="finput" id="i_cac" value="5000"
+                                oninput="F.recalc()"><span class="iu-u">₹</span></div>
+                    </div>
+                    <div class="fg"><label class="flbl">Monthly Churn <span class="tip"
+                                data-t="% customers lost per month">?</span></label>
+                        <div class="iu"><input type="number" class="finput" id="i_churn" value="3" step="0.1"
+                                oninput="F.recalc()"><span class="iu-u">%/mo</span></div>
+                    </div>
+                    <div class="fg"><label class="flbl">Gross Margin <span class="tip"
+                                data-t="(Revenue - COGS) / Revenue × 100">?</span></label>
+                        <div class="iu"><input type="number" class="finput" id="i_gm" value="72" step="0.1"
+                                oninput="F.recalc()"><span class="iu-u">%</span></div>
+                    </div>
+                    <div class="fg"><label class="flbl">S&M Spend <span class="tip"
+                                data-t="Sales & Marketing monthly spend">?</span></label>
+                        <div class="iu"><input type="number" class="finput" id="i_sm" value="300000"
+                                oninput="F.recalc()"><span class="iu-u">₹/mo</span></div>
+                    </div>
+                    <div class="fg"><label class="flbl">New Customers/Month <span class="tip"
+                                data-t="New paying customers acquired monthly">?</span></label><input type="number"
+                            class="finput" id="i_newc" value="25" oninput="F.recalc()"></div>
+                    <div class="fg"><label class="flbl">ARPU Override <span class="tip"
+                                data-t="Leave 0 to auto-calculate from MRR/Customers">?</span></label>
+                        <div class="iu"><input type="number" class="finput" id="i_arpu" value="0"
+                                oninput="F.recalc()"><span class="iu-u">₹/mo</span></div>
+                    </div>
+                </div>
+            </div>
+            <!-- Costs -->
+            <div class="card" style="margin-bottom:1.2rem">
+                <div class="card-hdr">
+                    <div class="card-ttl">🔥 Costs & Burn</div><span class="badge badge-d">Critical</span>
+                </div>
+                <div class="fgrid">
+                    <div class="fg"><label class="flbl">Total OpEx <span class="tip"
+                                data-t="All monthly operating expenses">?</span></label>
+                        <div class="iu"><input type="number" class="finput" id="i_opex" value="800000"
+                                oninput="F.recalc()"><span class="iu-u">₹/mo</span></div>
+                    </div>
+                    <div class="fg"><label class="flbl">Cash in Bank <span class="tip"
+                                data-t="Total available cash reserves">?</span></label>
+                        <div class="iu"><input type="number" class="finput" id="i_cash" value="5000000"
+                                oninput="F.recalc()"><span class="iu-u">₹</span></div>
+                    </div>
+                    <div class="fg"><label class="flbl">COGS <span class="tip"
+                                data-t="Direct costs of delivering product">?</span></label>
+                        <div class="iu"><input type="number" class="finput" id="i_cogs" value="140000"
+                                oninput="F.recalc()"><span class="iu-u">₹/mo</span></div>
+                    </div>
+                    <div class="fg"><label class="flbl">D&A <span class="tip"
+                                data-t="Depreciation & Amortization">?</span></label>
+                        <div class="iu"><input type="number" class="finput" id="i_da" value="20000"
+                                oninput="F.recalc()"><span class="iu-u">₹/mo</span></div>
+                    </div>
+                    <div class="fg"><label class="flbl">Interest Expense <span class="tip"
+                                data-t="Monthly interest on debt">?</span></label>
+                        <div class="iu"><input type="number" class="finput" id="i_int" value="5000"
+                                oninput="F.recalc()"><span class="iu-u">₹/mo</span></div>
+                    </div>
+                    <div class="fg"><label class="flbl">Tax Rate <span class="tip"
+                                data-t="Effective tax rate">?</span></label>
+                        <div class="iu"><input type="number" class="finput" id="i_tax" value="25" step="0.1"
+                                oninput="F.recalc()"><span class="iu-u">%</span></div>
+                    </div>
+                </div>
+            </div>
+            <!-- Fundraising -->
+            <div class="card" style="margin-bottom:1.2rem">
+                <div class="card-hdr">
+                    <div class="card-ttl">🚀 Fundraising & Equity</div><span class="badge badge-w">Valuation</span>
+                </div>
+                <div class="fgrid">
+                    <div class="fg"><label class="flbl">Pre-money Valuation</label>
+                        <div class="iu"><input type="number" class="finput" id="i_pre" value="50000000"
+                                oninput="F.recalc()"><span class="iu-u">₹</span></div>
+                    </div>
+                    <div class="fg"><label class="flbl">Investment Amount</label>
+                        <div class="iu"><input type="number" class="finput" id="i_inv" value="10000000"
+                                oninput="F.recalc()"><span class="iu-u">₹</span></div>
+                    </div>
+                    <div class="fg"><label class="flbl">ARR Growth Y/Y <span class="tip"
+                                data-t="For Rule of 40 calc">?</span></label>
+                        <div class="iu"><input type="number" class="finput" id="i_arrg" value="120"
+                                oninput="F.recalc()"><span class="iu-u">%</span></div>
+                    </div>
+                    <div class="fg"><label class="flbl">Profit Margin <span class="tip"
+                                data-t="EBITDA margin for Rule of 40">?</span></label>
+                        <div class="iu"><input type="number" class="finput" id="i_pm" value="-15" step="0.1"
+                                oninput="F.recalc()"><span class="iu-u">%</span></div>
+                    </div>
+                </div>
+            </div>
+            <!-- Working Capital -->
+            <div class="card">
+                <div class="card-hdr">
+                    <div class="card-ttl">🔄 Working Capital</div><span class="badge badge-i">Cash Cycle</span>
+                </div>
+                <div class="fgrid">
+                    <div class="fg"><label class="flbl">DIO (Days Inventory Outstanding)</label><input type="number"
+                            class="finput" id="i_dio" value="30" oninput="F.recalc()"></div>
+                    <div class="fg"><label class="flbl">DSO (Days Sales Outstanding)</label><input type="number"
+                            class="finput" id="i_dso" value="45" oninput="F.recalc()"></div>
+                    <div class="fg"><label class="flbl">DPO (Days Payable Outstanding)</label><input type="number"
+                            class="finput" id="i_dpo" value="30" oninput="F.recalc()"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== PROJECTIONS ========== -->
+        <div class="page" id="page-projections">
+            <div class="section-header">
+                <h1 class="section-title">📈 Financial Projections</h1>
+                <p class="section-sub">Monthly, Quarterly & 5-Year forecasts</p>
+            </div>
+            <div class="tabbtn-wrap">
+                <button class="tabbtn active" onclick="F.showProj('monthly',this)">Monthly</button>
+                <button class="tabbtn" onclick="F.showProj('quarterly',this)">Quarterly</button>
+                <button class="tabbtn" onclick="F.showProj('yearly',this)">5-Year</button>
+            </div>
+            <div class="card">
+                <div class="tcontainer" style="max-height:500px;overflow:auto">
+                    <table class="dtable" id="projTable">
+                        <thead id="projHead"></thead>
+                        <tbody id="projBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== RETURNS CALCULATOR ========== -->
+        <div class="page" id="page-returns">
+            <div class="section-header">
+                <h1 class="section-title">🧮 Advanced Returns Calculator</h1>
+                <p class="section-sub">Compare FD, Mutual Funds, Gold, Bonds, Stocks, Real Estate • India-focused</p>
+            </div>
+            <div class="card" style="margin-bottom:1.2rem">
+                <div class="card-hdr">
+                    <div class="card-ttl">📋 Investment Parameters</div>
+                </div>
+                <div class="fgrid">
+                    <div class="fg"><label class="flbl">Investment Amount</label>
+                        <div class="iu"><input type="number" class="finput" id="r_amt" value="1000000"
+                                oninput="F.calcRet()"><span class="iu-u">₹</span></div>
+                    </div>
+                    <div class="fg"><label class="flbl">Tenure</label>
+                        <div style="display:flex;gap:7px"><input type="number" class="finput" id="r_ten" value="5"
+                                oninput="F.calcRet()" style="flex:1"><select class="fselect" id="r_unit"
+                                onchange="F.calcRet()" style="width:90px">
+                                <option value="years">Years</option>
+                                <option value="months">Months</option>
+                                <option value="days">Days</option>
+                            </select></div>
+                    </div>
+                    <div class="fg"><label class="flbl">Instrument</label><select class="fselect" id="r_inst"
+                            onchange="F.onInstChange()">
+                            <option value="fd_sbi">FD — SBI</option>
+                            <option value="fd_hdfc">FD — HDFC Bank</option>
+                            <option value="fd_icici">FD — ICICI Bank</option>
+                            <option value="fd_axis">FD — Axis Bank</option>
+                            <option value="mf_equity">Mutual Fund — Equity</option>
+                            <option value="mf_debt">Mutual Fund — Debt</option>
+                            <option value="gold">Gold</option>
+                            <option value="gsec">Gov Bonds (G-Sec)</option>
+                            <option value="nifty">Index — NIFTY 50</option>
+                            <option value="realestate">Real Estate</option>
+                            <option value="custom">Custom Rate</option>
+                        </select></div>
+                    <div class="fg"><label class="flbl">Annual Rate (Override)</label>
+                        <div class="iu"><input type="number" class="finput" id="r_rate" value="7.1" step="0.01"
+                                oninput="F.calcRet()"><span class="iu-u">%</span></div>
+                    </div>
+                    <div class="fg"><label class="flbl">Compounding Frequency</label><select class="fselect" id="r_comp"
+                            onchange="F.calcRet()">
+                            <option value="1">Annual</option>
+                            <option value="2">Semi-Annual</option>
+                            <option value="4" selected>Quarterly</option>
+                            <option value="12">Monthly</option>
+                            <option value="365">Daily</option>
+                        </select></div>
+                    <div class="fg"><label class="flbl">Fees / Brokerage</label>
+                        <div class="iu"><input type="number" class="finput" id="r_fee" value="0" step="0.01"
+                                oninput="F.calcRet()"><span class="iu-u">%</span></div>
+                    </div>
+                    <div class="fg"><label class="flbl">Expected Inflation</label>
+                        <div class="iu"><input type="number" class="finput" id="r_inf" value="6" step="0.1"
+                                oninput="F.calcRet()"><span class="iu-u">%</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="mgrid" id="retResults"></div>
+            <div class="cgrid">
+                <div class="cbox">
+                    <div class="cttl">📈 Growth Curve</div>
+                    <div class="cwrap"><canvas id="cRetGrow"></canvas></div>
+                </div>
+                <div class="cbox">
+                    <div class="cttl">📊 All Instruments (5Y)</div>
+                    <div class="cwrap"><canvas id="cRetComp"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== COHORT ========== -->
+        <div class="page" id="page-cohort">
+            <div class="section-header">
+                <h1 class="section-title">👥 Cohort LTV Analysis</h1>
+                <p class="section-sub">Multi-cohort retention, revenue & LTV modeling</p>
+            </div>
+            <div class="btngrp" style="margin-bottom:1.2rem">
+                <button class="btn btn-p" onclick="F.addCohort()">➕ Add Cohort</button>
+                <button class="btn btn-s" onclick="F.sampleCohorts()">🎲 Sample Cohorts</button>
+            </div>
+            <div id="cohortInputs"></div>
+            <div class="cgrid" style="margin-top:1.2rem">
+                <div class="cbox">
+                    <div class="cttl">📉 Retention Curves</div>
+                    <div class="cwrap"><canvas id="cCohRet"></canvas></div>
+                </div>
+                <div class="cbox">
+                    <div class="cttl">💰 Revenue per Cohort</div>
+                    <div class="cwrap"><canvas id="cCohRev"></canvas></div>
+                </div>
+            </div>
+            <div class="card" style="margin-top:1.2rem">
+                <div class="card-hdr">
+                    <div class="card-ttl">📊 Cohort LTV Summary</div>
+                </div>
+                <div class="tcontainer">
+                    <table class="dtable">
+                        <thead>
+                            <tr>
+                                <th>Cohort</th>
+                                <th>Customers</th>
+                                <th>ARPU</th>
+                                <th>Churn</th>
+                                <th>Gross Margin</th>
+                                <th>LTV</th>
+                                <th>LTV:CAC</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cohSumBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== KNOWLEDGE ========== -->
+        <div class="page" id="page-knowledge">
+            <div class="section-header">
+                <h1 class="section-title">📚 Financial Knowledge Base</h1>
+                <p class="section-sub">200+ finance, startup & investment terms with formulas</p>
+            </div>
+            <div class="sbar"><input type="text" class="finput" id="kbSearch" placeholder="🔍 Search terms..."
+                    oninput="F.filterKB()"><select class="fselect" id="kbCat" onchange="F.filterKB()"
+                    style="width:200px">
+                    <option value="all">All Categories</option>
+                </select></div>
+            <div class="fpills" id="kbPills"></div>
+            <div id="kbResults" style="max-height:70vh;overflow-y:auto"></div>
+            <div style="text-align:center;margin-top:.8rem;color:var(--text-muted);font-size:.82rem" id="kbCount"></div>
+        </div>
+
+        <!-- ========== CHEAT SHEET ========== -->
+        <div class="page" id="page-cheatsheet">
+            <div class="section-header">
+                <h1 class="section-title">🎯 Founder Cheat Sheet — Top 20</h1>
+                <p class="section-sub">Essential metrics every founder & investor must know</p>
+            </div>
+            <div class="chgrid" id="cheatGrid"></div>
+        </div>
+
+        <!-- ========== INDIAN MARKET ========== -->
+        <div class="page" id="page-market">
+            <div class="section-header">
+                <h1 class="section-title">🇮🇳 Indian Market Reference Rates</h1>
+                <p class="section-sub">Current benchmarks • Editable</p>
+            </div>
+            <div class="ibanner">ℹ️ These rates are editable defaults based on recent market data. Modify to match
+                current conditions.</div>
+            <div class="mrgrid" id="marketGrid"></div>
+            <div class="card" style="margin-top:1.5rem">
+                <div class="card-hdr">
+                    <div class="card-ttl">🏦 Bank FD Rate Comparison</div>
+                </div>
+                <div class="cwrap" style="height:240px"><canvas id="cBankFD"></canvas></div>
+            </div>
+        </div>
+
+        <!-- ========== IMPORT/EXPORT ========== -->
+        <div class="page" id="page-io">
+            <div class="section-header">
+                <h1 class="section-title">📁 Import / Export Center</h1>
+                <p class="section-sub">Upload Excel, export in multiple formats</p>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.2rem">
+                <div class="card">
+                    <div class="card-hdr">
+                        <div class="card-ttl">📥 Import from Excel</div>
+                    </div>
+                    <p style="font-size:.82rem;color:var(--text-secondary);margin-bottom:1rem">Upload Excel with sheets:
+                        Inputs, Market Rates, Cohort LTV, Cheat Sheet</p>
+                    <input type="file" id="xlFile" accept=".xlsx,.xls,.csv" style="display:none"
+                        onchange="F.handleImport(event)">
+                    <button class="btn btn-p btn-lg" onclick="document.getElementById('xlFile').click()">📂 Choose Excel
+                        File</button>
+                    <div id="importLog"
+                        style="margin-top:.8rem;font-size:.75rem;color:var(--text-secondary);max-height:200px;overflow-y:auto">
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-hdr">
+                        <div class="card-ttl">📤 Export Data</div>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:8px">
+                        <button class="btn btn-s" onclick="F.exportJSON()">📋 Export JSON</button>
+                        <button class="btn btn-s" onclick="F.exportCSV()">📊 Export CSV</button>
+                        <button class="btn btn-s" onclick="F.exportMD()">📝 Export Notion Markdown</button>
+                        <button class="btn btn-p" onclick="F.exportPDF()">📄 Export Dashboard PDF</button>
+                        <button class="btn btn-ok" onclick="F.exportExcel()">📗 Export Full Excel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- JAVASCRIPT ENGINE PLACEHOLDER -->
+    <script>
+        // ============================================================
+        // FFOS v4.0 ENGINE — FOUNDER FINANCIAL OPERATING SYSTEM
+        // ============================================================
+        const F = { charts: {}, cohorts: [], _projMode: 'monthly' };
+
+        // INR Formatter
+        const INR = v => {
+            if (v === undefined || v === null || isNaN(v)) return '₹0';
+            const a = Math.abs(v);
+            if (a >= 1e7) return (v < 0 ? '-' : '') + '₹' + (a / 1e7).toFixed(2) + 'Cr';
+            if (a >= 1e5) return (v < 0 ? '-' : '') + '₹' + (a / 1e5).toFixed(2) + 'L';
+            if (a >= 1e3) return (v < 0 ? '-' : '') + '₹' + (a / 1e3).toFixed(1) + 'K';
+            return '₹' + v.toFixed(0);
+        };
+        const PCT = (v, d = 1) => (v || 0).toFixed(d) + '%';
+        const NUM = v => (v || 0).toLocaleString('en-IN');
+
+        // Toast
+        F.toast = (msg, type = 'info') => {
+            const c = document.getElementById('toastContainer'), d = document.createElement('div');
+            d.className = 'toast ' + (type === 'success' ? 'success' : type === 'error' ? 'error' : '');
+            d.textContent = msg; c.appendChild(d);
+            setTimeout(() => { d.style.opacity = '0'; d.style.transition = 'opacity .3s'; setTimeout(() => d.remove(), 300) }, 3000);
+        };
+
+        // Market Rates (India)
+        F.RATES = {
+            fd_sbi: { name: 'SBI FD', rate: 7.1, icon: '🏦' }, fd_hdfc: { name: 'HDFC FD', rate: 7.25, icon: '🏦' },
+            fd_icici: { name: 'ICICI FD', rate: 7.0, icon: '🏦' }, fd_axis: { name: 'Axis FD', rate: 7.15, icon: '🏦' },
+            mf_equity: { name: 'Equity MF', rate: 12.5, icon: '📈' }, mf_debt: { name: 'Debt MF', rate: 7.5, icon: '📊' },
+            gold: { name: 'Gold', rate: 11.0, icon: '🥇' }, gsec: { name: 'India 10Y G-Sec', rate: 7.18, icon: '🏛️' },
+            nifty: { name: 'NIFTY 50', rate: 13.5, icon: '📊' }, realestate: { name: 'Real Estate', rate: 8.0, icon: '🏠' },
+            ppf: { name: 'PPF', rate: 7.1, icon: '🏛️' }, nps: { name: 'NPS Equity', rate: 11.5, icon: '👴' },
+            sgb: { name: 'Sovereign Gold Bond', rate: 2.5, icon: '🥇' }, inflation: { name: 'CPI Inflation', rate: 5.5, icon: '📉' }
+        };
+
+        // Cheat Sheet — Top 20 Founder Metrics
+        F.CHEAT = [
+            { abbr: 'ARR', name: 'Annual Recurring Revenue', formula: 'MRR × 12', exp: 'Total predictable yearly revenue from subscriptions.', inv: 'Shows revenue scale and growth trajectory. Must-have for SaaS valuations.' },
+            { abbr: 'MRR', name: 'Monthly Recurring Revenue', formula: 'Sum of all monthly subscription revenue', exp: 'Core monthly revenue your business earns predictably.', inv: 'Foundation metric — everything else derives from MRR.' },
+            { abbr: 'CAC', name: 'Customer Acquisition Cost', formula: 'Total S&M Spend ÷ New Customers', exp: 'How much it costs to win one paying customer.', inv: 'Lower CAC = more efficient growth. Directly impacts profitability.' },
+            { abbr: 'LTV', name: 'Customer Lifetime Value', formula: '(ARPU × Gross Margin) ÷ Monthly Churn', exp: 'Total revenue a customer generates over their lifetime.', inv: 'Must be 3x+ CAC. Shows if your unit economics work.' },
+            { abbr: 'LTV:CAC', name: 'LTV to CAC Ratio', formula: 'LTV ÷ CAC', exp: 'How much value you get per acquisition dollar spent.', inv: 'Ideal: 3:1 to 5:1. Below 1:1 means you lose money per customer.' },
+            { abbr: 'Rule of 40', name: 'Rule of 40', formula: 'Revenue Growth % + Profit Margin %', exp: 'A balanced measure of growth efficiency.', inv: 'Score ≥40 means healthy SaaS. Top quartile companies exceed 60.' },
+            { abbr: 'Burn Rate', name: 'Monthly Burn Rate', formula: 'Total Monthly Expenses − Revenue', exp: 'How fast you\'re spending cash every month.', inv: 'Determines survival timeline. VCs watch this closely.' },
+            { abbr: 'Runway', name: 'Cash Runway', formula: 'Cash in Bank ÷ Monthly Burn', exp: 'How many months before you run out of cash.', inv: 'Below 6 months = urgent fundraise. Ideal: 18-24 months.' },
+            { abbr: 'Gross Margin', name: 'Gross Margin', formula: '(Revenue − COGS) ÷ Revenue × 100', exp: 'Profit after direct delivery costs.', inv: 'SaaS ideal: 70-85%. Low margin = scaling problems.' },
+            { abbr: 'EBITDA', name: 'EBITDA', formula: 'Revenue − OpEx + D&A', exp: 'Operating profitability before financing and accounting decisions.', inv: 'Key measure of operational efficiency and cash generation.' },
+            { abbr: 'Dilution %', name: 'Equity Dilution', formula: 'Investment ÷ Post-money Valuation × 100', exp: 'How much ownership founders give up per round.', inv: 'Track cumulative dilution. Founders should retain 50%+ through Series A.' },
+            { abbr: 'Pre-money', name: 'Pre-money Valuation', formula: 'Post-money − Investment Amount', exp: 'Company value before new investment.', inv: 'Negotiation anchor. Higher pre-money = less dilution per dollar raised.' },
+            { abbr: 'Post-money', name: 'Post-money Valuation', formula: 'Pre-money + Investment Amount', exp: 'Company value immediately after investment.', inv: 'Determines investor ownership %. Used to calculate dilution.' },
+            { abbr: 'GMV', name: 'Gross Merchandise Value', formula: 'Total value of goods sold on platform', exp: 'Total transaction volume — not your revenue.', inv: 'Shows market activity. Revenue = GMV × Take Rate.' },
+            { abbr: 'Take Rate', name: 'Take Rate / Commission', formula: 'Platform Revenue ÷ GMV × 100', exp: 'Your cut from each transaction.', inv: 'Marketplace health indicator. Amazon ~15%, Uber ~25%.' },
+            { abbr: 'Magic #', name: 'Magic Number', formula: '(QoQ Net New ARR) ÷ (Prior Quarter S&M Spend)', exp: 'Sales efficiency — ARR generated per S&M dollar.', inv: 'Above 1.0 = very efficient. Below 0.5 = spending too much.' },
+            { abbr: 'NDR', name: 'Net Dollar Retention', formula: '(Start MRR + Expansion − Contraction − Churn) ÷ Start MRR × 100', exp: 'Revenue retained and expanded from existing customers.', inv: 'Above 120% = world-class. Above 100% = healthy growth without new customers.' },
+            { abbr: 'CAC Payback', name: 'CAC Payback Period', formula: 'CAC ÷ (ARPU × Gross Margin)', exp: 'Months to recover customer acquisition cost.', inv: 'Ideal: under 12 months. Longer means more capital-intensive growth.' },
+            { abbr: 'CCC', name: 'Cash Conversion Cycle', formula: 'DIO + DSO − DPO', exp: 'Days between paying suppliers and collecting from customers.', inv: 'Shorter CCC = healthier cash flow. Negative CCC = amazing (like Amazon).' },
+            { abbr: 'IRR', name: 'Internal Rate of Return', formula: 'Discount rate where NPV = 0', exp: 'Annualized return for investors on their investment.', inv: 'VCs target 25-35% IRR. Used to compare investment opportunities.' }
+        ];
+    </script>
+    <script>
+        // ============================================================
+        // KNOWLEDGE BASE — 200+ Finance Terms
+        // ============================================================
+        F.KB = [
+            // SaaS Metrics
+            { t: 'Monthly Recurring Revenue (MRR)', c: 'SaaS Metrics', d: 'Predictable monthly revenue from subscriptions.', f: 'Sum of all active subscription fees per month', w: 'Investors use MRR as the primary pulse of a SaaS business.', u: 'SaaS, Startup' },
+            { t: 'Annual Recurring Revenue (ARR)', c: 'SaaS Metrics', d: 'MRR annualized — the 12-month revenue run rate.', f: 'MRR × 12', w: 'The standard yardstick for SaaS valuation multiples.', u: 'SaaS, VC, IPO' },
+            { t: 'Average Revenue Per User (ARPU)', c: 'SaaS Metrics', d: 'Revenue earned per customer per month.', f: 'MRR ÷ Total Customers', w: 'Drives pricing strategy and segmentation decisions.', u: 'SaaS, Startup' },
+            { t: 'Customer Acquisition Cost (CAC)', c: 'SaaS Metrics', d: 'Total cost to acquire one new paying customer.', f: 'Total S&M Spend ÷ New Customers Acquired', w: 'Must be recovered within 12 months for healthy economics.', u: 'SaaS, Startup, VC' },
+            { t: 'Customer Lifetime Value (LTV)', c: 'SaaS Metrics', d: 'Total revenue expected from a customer over their lifetime.', f: '(ARPU × Gross Margin) ÷ Monthly Churn Rate', w: 'Must exceed 3× CAC for sustainable growth.', u: 'SaaS, VC' },
+            { t: 'LTV:CAC Ratio', c: 'SaaS Metrics', d: 'How much lifetime value vs acquisition cost.', f: 'LTV ÷ CAC', w: 'Below 1 = losing money; 3-5 = healthy; above 5 = underinvesting in growth.', u: 'SaaS, VC' },
+            { t: 'Monthly Churn Rate', c: 'SaaS Metrics', d: 'Percentage of customers lost each month.', f: 'Customers Lost ÷ Start-of-Month Customers × 100', w: 'Even 2% monthly = 22% annual churn. Compounding effect is devastating.', u: 'SaaS' },
+            { t: 'Net Dollar Retention (NDR)', c: 'SaaS Metrics', d: 'Revenue retained + expanded from existing customers.', f: '(Start MRR + Expansion − Contraction − Churn) ÷ Start MRR × 100', w: 'Above 120% = world-class. Means you grow even without new customers.', u: 'SaaS, VC, IPO' },
+            { t: 'Gross Dollar Retention (GDR)', c: 'SaaS Metrics', d: 'Revenue retained from existing customers (no expansion).', f: '(Start MRR − Contraction − Churn) ÷ Start MRR × 100', w: 'Shows baseline retention. Ideal: above 90%.', u: 'SaaS' },
+            { t: 'Magic Number', c: 'SaaS Metrics', d: 'Sales efficiency — ARR generated per S&M dollar.', f: 'Net New ARR (QoQ) ÷ Prior Quarter S&M Spend', w: 'Above 1 = efficient. Below 0.5 = too expensive.', u: 'SaaS, VC' },
+            { t: 'Rule of 40', c: 'SaaS Metrics', d: 'Combined growth + profitability benchmark.', f: 'Revenue Growth % + Profit Margin %', w: 'Score ≥ 40 indicates healthy SaaS company.', u: 'SaaS, IPO, VC' },
+            { t: 'CAC Payback Period', c: 'SaaS Metrics', d: 'Months needed to recover acquisition cost.', f: 'CAC ÷ (ARPU × Gross Margin)', w: 'Under 12 months = healthy. Over 18 = capital intensive.', u: 'SaaS, VC' },
+            { t: 'Quick Ratio (SaaS)', c: 'SaaS Metrics', d: 'Growth efficiency — new revenue vs lost revenue.', f: '(New MRR + Expansion MRR) ÷ (Churned MRR + Contraction MRR)', w: 'Above 4 = very efficient growth.', u: 'SaaS' },
+            { t: 'Monthly Active Users (MAU)', c: 'SaaS Metrics', d: 'Unique users active in a 30-day period.', f: 'Count of unique users with at least 1 session in 30 days', w: 'Core engagement metric for consumer and PLG SaaS.', u: 'SaaS, Consumer Tech' },
+            { t: 'Daily Active Users (DAU)', c: 'SaaS Metrics', d: 'Users engaging with your product daily.', f: 'Unique users per day', w: 'DAU/MAU ratio shows product stickiness.', u: 'SaaS, Consumer Tech' },
+            { t: 'Expansion Revenue', c: 'SaaS Metrics', d: 'Additional revenue from existing customers via upsells.', f: 'Current MRR from existing customers − Previous MRR from same customers', w: 'Best revenue — no acquisition cost. Powers NDR above 100%.', u: 'SaaS' },
+            { t: 'Contraction Revenue', c: 'SaaS Metrics', d: 'Revenue lost from downgrades by existing customers.', f: 'Decrease in MRR from customers who downgraded', w: 'Track separately from churn to understand pricing health.', u: 'SaaS' },
+            { t: 'Logo Churn vs Revenue Churn', c: 'SaaS Metrics', d: 'Customer count churn vs dollar-value churn.', f: 'Logo: Lost customers ÷ Total; Revenue: Lost MRR ÷ Total MRR', w: 'Revenue churn matters more — losing big customers hurts most.', u: 'SaaS, VC' },
+            // Startup Fundraising
+            { t: 'Pre-money Valuation', c: 'Startup Fundraising', d: 'Company value before investment.', f: 'Negotiated based on traction, market, team', w: 'Sets the price per share for the round.', u: 'Startup, VC' },
+            { t: 'Post-money Valuation', c: 'Startup Fundraising', d: 'Company value after receiving investment.', f: 'Pre-money + Investment Amount', w: 'Determines investor ownership percentage.', u: 'Startup, VC' },
+            { t: 'Equity Dilution', c: 'Startup Fundraising', d: 'Reduction in founder ownership from new shares.', f: 'Investment ÷ Post-money Valuation × 100', w: 'Track cumulative. Founders should retain majority through early rounds.', u: 'Startup, VC' },
+            { t: 'Term Sheet', c: 'Startup Fundraising', d: 'Non-binding agreement outlining investment terms.', f: 'N/A — legal document', w: 'Key negotiation points: valuation, liquidation preference, board seats.', u: 'Startup, VC' },
+            { t: 'Convertible Note', c: 'Startup Fundraising', d: 'Short-term debt that converts to equity at next round.', f: 'Principal + Interest → Equity at discount to next round price', w: 'Fast, cheap way to raise pre-seed/seed capital.', u: 'Startup, VC' },
+            { t: 'SAFE (Simple Agreement for Future Equity)', c: 'Startup Fundraising', d: 'Y Combinator\'s instrument for early investing.', f: 'Investment converts at valuation cap or discount — whichever is better for investor', w: 'No interest, no maturity date. Standard for pre-seed.', u: 'Startup, VC' },
+            { t: 'Liquidation Preference', c: 'Startup Fundraising', d: 'Investor\'s right to get paid first in an exit.', f: '1× = get investment back first; 2× = double; Participating = gets both', w: 'Critical term — can make founder returns zero in modest exits.', u: 'Startup, VC' },
+            { t: 'Anti-dilution Protection', c: 'Startup Fundraising', d: 'Protects investors if future rounds happen at lower valuation.', f: 'Full ratchet (severe) or Weighted average (standard)', w: 'Full ratchet is aggressive — weighted average is market standard.', u: 'Startup, VC' },
+            { t: 'Cap Table', c: 'Startup Fundraising', d: 'Spreadsheet showing who owns what % of the company.', f: 'Lists all shareholders, shares, options, warrants', w: 'Keep clean and updated. Messy cap tables kill deals.', u: 'Startup, VC' },
+            { t: 'Vesting Schedule', c: 'Startup Fundraising', d: 'Timeline for earning equity ownership.', f: 'Standard: 4 years, 1-year cliff, monthly thereafter', w: 'Protects company if co-founder leaves early.', u: 'Startup' },
+            { t: 'Series A / B / C', c: 'Startup Fundraising', d: 'Named funding rounds as company grows.', f: 'Seed → A → B → C → ... → IPO', w: 'Each round typically 2-3× the previous valuation.', u: 'Startup, VC' },
+            { t: 'Bridge Round', c: 'Startup Fundraising', d: 'Short-term financing between major rounds.', f: 'Usually convertible note or SAFE at existing valuation + premium', w: 'Signals either rapid growth or potential trouble.', u: 'Startup, VC' },
+            { t: 'Down Round', c: 'Startup Fundraising', d: 'Raising at lower valuation than previous round.', f: 'New pre-money < Previous post-money', w: 'Triggers anti-dilution, hurts morale. Avoid if possible.', u: 'Startup, VC' },
+            // Valuation Models
+            { t: 'Discounted Cash Flow (DCF)', c: 'Valuation Models', d: 'Value based on projected future cash flows discounted to today.', f: 'Σ [FCF_t ÷ (1+r)^t] + Terminal Value', w: 'Gold standard for established companies. Less reliable for startups.', u: 'Corporate Finance, IPO' },
+            { t: 'Revenue Multiple', c: 'Valuation Models', d: 'Value company as multiple of revenue.', f: 'Valuation = Revenue × Multiple (5-20× for SaaS)', w: 'Primary method for pre-profit tech companies.', u: 'VC, IPO, SaaS' },
+            { t: 'EBITDA Multiple', c: 'Valuation Models', d: 'Value based on operating earnings multiple.', f: 'Valuation = EBITDA × Multiple (8-15× typical)', w: 'Standard for profitable companies and PE deals.', u: 'Corporate Finance, PE' },
+            { t: 'Comparable Analysis (Comps)', c: 'Valuation Models', d: 'Value by comparing to similar public/private companies.', f: 'Apply peer median multiples to target company metrics', w: 'Market-based — reflects current investor sentiment.', u: 'VC, IPO, M&A' },
+            { t: 'Precedent Transactions', c: 'Valuation Models', d: 'Value based on similar M&A deals.', f: 'Analysis of acquisition prices for similar companies', w: 'Includes control premium — usually 20-40% above market.', u: 'M&A, PE' },
+            { t: 'Price-to-Earnings (P/E)', c: 'Valuation Models', d: 'Stock price divided by earnings per share.', f: 'Market Price per Share ÷ EPS', w: 'Classic stock valuation metric. Tech P/Es often 30-50×.', u: 'Public Markets' },
+            { t: 'Price-to-Book (P/B)', c: 'Valuation Models', d: 'Market value vs book value of assets.', f: 'Market Cap ÷ Total Book Value', w: 'Used for asset-heavy companies like banks.', u: 'Public Markets' },
+            { t: 'Enterprise Value (EV)', c: 'Valuation Models', d: 'Total company value including debt.', f: 'Market Cap + Debt − Cash', w: 'Better than market cap for comparing companies with different capital structures.', u: 'M&A, Public Markets' },
+            { t: 'EV/Revenue', c: 'Valuation Models', d: 'Enterprise value relative to revenue.', f: 'Enterprise Value ÷ Annual Revenue', w: 'Key SaaS metric. High-growth SaaS: 10-30×.', u: 'SaaS, VC, IPO' },
+            { t: 'EV/EBITDA', c: 'Valuation Models', d: 'Enterprise value relative to operating earnings.', f: 'Enterprise Value ÷ EBITDA', w: 'Standard PE/M&A metric. Typical range: 8-15×.', u: 'M&A, PE, Public Markets' },
+            // Unit Economics
+            { t: 'Gross Margin', c: 'Unit Economics', d: 'Revenue after direct costs.', f: '(Revenue − COGS) ÷ Revenue × 100', w: 'SaaS target: 70-85%. Shows scalability potential.', u: 'All' },
+            { t: 'Contribution Margin', c: 'Unit Economics', d: 'Revenue minus all variable costs per unit.', f: '(Revenue − Variable Costs) ÷ Revenue × 100', w: 'Must be positive for every additional sale to make sense.', u: 'Startup, E-commerce' },
+            { t: 'Net Margin', c: 'Unit Economics', d: 'Bottom-line profitability after ALL costs.', f: 'Net Income ÷ Revenue × 100', w: 'What actually goes to shareholders. End goal of all business.', u: 'All' },
+            { t: 'Operating Margin', c: 'Unit Economics', d: 'Profit from core operations.', f: 'Operating Income ÷ Revenue × 100', w: 'Shows business efficiency excluding financial/tax decisions.', u: 'Corporate Finance' },
+            { t: 'Burn Rate', c: 'Unit Economics', d: 'Monthly cash expenditure exceeding revenue.', f: 'Total Monthly Expenses − Monthly Revenue', w: 'Determines how fast you run out of cash.', u: 'Startup' },
+            { t: 'Cash Runway', c: 'Unit Economics', d: 'Months your cash will last at current burn.', f: 'Cash in Bank ÷ Monthly Burn Rate', w: 'Below 6 months = emergency. Target 18-24 months after fundraise.', u: 'Startup, VC' },
+            { t: 'Unit Economics', c: 'Unit Economics', d: 'Profitability analysis on per-customer basis.', f: 'LTV, CAC, ARPU, Contribution Margin per user', w: 'Must prove unit economics before scaling. VCs require it.', u: 'Startup, VC' },
+            { t: 'Break-even Point', c: 'Unit Economics', d: 'When total revenue equals total costs.', f: 'Fixed Costs ÷ Contribution Margin per Unit', w: 'Critical milestone — shows path to profitability.', u: 'All' },
+            { t: 'Payback Period', c: 'Unit Economics', d: 'Time to recover an investment.', f: 'Initial Investment ÷ Annual Cash Flow', w: 'Shorter = less risky. Used in capex and CAC analysis.', u: 'All' },
+            { t: 'Customer Concentration Risk', c: 'Unit Economics', d: 'Revenue dependence on few large customers.', f: 'Top customer revenue ÷ Total revenue × 100', w: 'Above 20% single-customer = high risk. Diversify.', u: 'Startup, VC' },
+            // Venture Capital
+            { t: 'Carried Interest (Carry)', c: 'Venture Capital', d: 'VC fund manager\'s share of profits.', f: 'Typically 20% of fund profits above hurdle rate', w: 'Primary compensation for VCs. Aligns GP and LP interests.', u: 'VC' },
+            { t: 'Management Fee', c: 'Venture Capital', d: 'Annual fee VCs charge to manage the fund.', f: 'Usually 2% of committed capital per year', w: 'Covers operations. Combined with carry = "2 and 20" model.', u: 'VC' },
+            { t: 'Limited Partner (LP)', c: 'Venture Capital', d: 'Investor who puts money into VC fund.', f: 'Pension funds, endowments, family offices, HNIs', w: 'LPs provide capital but don\'t make investment decisions.', u: 'VC' },
+            { t: 'General Partner (GP)', c: 'Venture Capital', d: 'VC firm that manages the fund.', f: 'Makes investment decisions, manages portfolio', w: 'GPs source deals, sit on boards, drive returns.', u: 'VC' },
+            { t: 'Fund Vintage Year', c: 'Venture Capital', d: 'Year the fund starts making investments.', f: 'Usually year of first capital call', w: 'Performance compared against same-vintage funds.', u: 'VC' },
+            { t: 'DPI (Distributions to Paid-In)', c: 'Venture Capital', d: 'Cash returned to LPs relative to invested.', f: 'Cumulative Distributions ÷ Paid-in Capital', w: 'Shows actual realized returns. DPI > 1× = LPs got money back.', u: 'VC' },
+            { t: 'TVPI (Total Value to Paid-In)', c: 'Venture Capital', d: 'Total fund value (realized + unrealized) vs invested.', f: '(Distributions + Remaining Value) ÷ Paid-in Capital', w: 'Includes paper gains. Great for early-stage fund reporting.', u: 'VC' },
+            { t: 'Follow-on Investment', c: 'Venture Capital', d: 'Additional capital into existing portfolio company.', f: 'Varies — pro-rata or larger in strong performers', w: 'VCs reserve 50%+ of fund for follow-ons in winners.', u: 'VC' },
+            { t: 'Pro-rata Rights', c: 'Venture Capital', d: 'Right to invest proportionally in future rounds.', f: 'Maintain ownership % by investing in next round', w: 'Critical for early investors to avoid dilution in hot deals.', u: 'VC' },
+            { t: 'Power Law', c: 'Venture Capital', d: 'Most VC returns come from tiny % of investments.', f: '1-2 investments return the entire fund (10-100×)', w: 'Why VCs seek home runs, not singles.', u: 'VC' },
+            // Indian Market
+            { t: 'NIFTY 50', c: 'Indian Market', d: 'India\'s benchmark stock index of 50 large companies.', f: 'Market-cap weighted index of NSE-listed companies', w: 'Long-term CAGR ~13.5%. Benchmark for all Indian equity investments.', u: 'Indian Market, Public Markets' },
+            { t: 'SENSEX', c: 'Indian Market', d: 'BSE\'s 30-stock benchmark index.', f: 'Market-cap weighted index of BSE-listed companies', w: 'India\'s oldest stock index. Often quoted alongside NIFTY.', u: 'Indian Market' },
+            { t: 'SBI Fixed Deposit', c: 'Indian Market', d: 'Guaranteed return deposit with State Bank of India.', f: 'Current ~7.1% for 1-2Y tenure, quarterly compounding', w: 'Risk-free benchmark. Government-backed.', u: 'Indian Market' },
+            { t: 'Government Securities (G-Sec)', c: 'Indian Market', d: 'Bonds issued by Indian government.', f: '10Y G-Sec yield ~7.18%, sovereign guarantee', w: 'Risk-free rate for India. RBI uses to signal monetary policy.', u: 'Indian Market, Debt' },
+            { t: 'Public Provident Fund (PPF)', c: 'Indian Market', d: 'Government savings scheme with tax benefits.', f: 'Currently 7.1%, 15-year lock-in, up to ₹1.5L/year', w: 'Tax-free returns under 80C. Best risk-free instrument.', u: 'Indian Market' },
+            { t: 'Sovereign Gold Bond (SGB)', c: 'Indian Market', d: 'Government bonds linked to gold price + 2.5% interest.', f: 'Gold price appreciation + 2.5% annual interest', w: 'Better than physical gold — no storage cost, extra interest, tax benefits.', u: 'Indian Market' },
+            { t: 'Repo Rate', c: 'Indian Market', d: 'Rate at which RBI lends to banks.', f: 'Set by RBI MPC, currently ~6.5%', w: 'Drives all interest rates in India. Cuts = cheaper loans.', u: 'Indian Market' },
+            { t: 'Demat Account', c: 'Indian Market', d: 'Electronic account for holding securities in India.', f: 'Opened with NSDL or CDSL depository participant', w: 'Mandatory for trading stocks/MFs/bonds in India.', u: 'Indian Market' },
+            { t: 'SEBI', c: 'Indian Market', d: 'Securities and Exchange Board of India — market regulator.', f: 'Regulates stock exchanges, mutual funds, IPOs', w: 'Equivalent of SEC in US. Protects investors.', u: 'Indian Market' },
+            { t: 'Angel Tax', c: 'Indian Market', d: 'Tax on startup funding above fair market value.', f: 'Sec 56(2)(viib) — excess premium taxed as income', w: 'Unique to India. Government has been providing exemptions for recognized startups.', u: 'Indian Market, Startup' },
+            // Public Markets
+            { t: 'IPO (Initial Public Offering)', c: 'Public Markets', d: 'First sale of stock to public investors.', f: 'Company lists shares on stock exchange', w: 'Major liquidity event. Shows company maturity.', u: 'Public Markets, Startup' },
+            { t: 'Market Capitalization', c: 'Public Markets', d: 'Total market value of outstanding shares.', f: 'Share Price × Total Shares Outstanding', w: 'Defines company size category: large/mid/small cap.', u: 'Public Markets' },
+            { t: 'Earnings Per Share (EPS)', c: 'Public Markets', d: 'Net profit allocated to each outstanding share.', f: 'Net Income ÷ Total Shares Outstanding', w: 'Key metric for stock valuation. Higher EPS = more profitable.', u: 'Public Markets' },
+            { t: 'Dividend Yield', c: 'Public Markets', d: 'Annual dividend relative to stock price.', f: 'Annual Dividend per Share ÷ Share Price × 100', w: 'Income investors seek 3-5%+ yield. Growth stocks pay little/no dividend.', u: 'Public Markets' },
+            { t: 'Beta', c: 'Public Markets', d: 'Stock\'s volatility relative to the market.', f: 'Covariance(Stock, Market) ÷ Variance(Market)', w: 'Beta 1.5 = 50% more volatile than market. Measures systematic risk.', u: 'Public Markets' },
+            { t: 'Alpha', c: 'Public Markets', d: 'Excess return above market benchmark.', f: 'Actual Return − Expected Return (CAPM)', w: 'Positive alpha = outperformance. Holy grail of investing.', u: 'Public Markets' },
+            { t: 'Volume', c: 'Public Markets', d: 'Number of shares traded in a period.', f: 'Count of shares exchanged', w: 'High volume = liquidity and conviction behind price moves.', u: 'Public Markets' },
+            { t: 'Market Order vs Limit Order', c: 'Public Markets', d: 'Buy/sell at market price vs specified price.', f: 'Market: immediate execution; Limit: waits for target price', w: 'Use limit orders to control entry/exit prices.', u: 'Public Markets' },
+            // Debt & Bonds
+            { t: 'Yield to Maturity (YTM)', c: 'Debt & Bonds', d: 'Total return if bond held to maturity.', f: 'Solves: Price = Σ[Coupon/(1+YTM)^t] + Face/(1+YTM)^n', w: 'Best measure of true bond return including reinvestment.', u: 'Debt & Bonds' },
+            { t: 'Coupon Rate', c: 'Debt & Bonds', d: 'Annual interest rate on bond face value.', f: 'Coupon Payment ÷ Face Value × 100', w: 'Fixed income — hence the name. Set at issuance.', u: 'Debt & Bonds' },
+            { t: 'Credit Rating', c: 'Debt & Bonds', d: 'Assessment of borrower\'s ability to repay.', f: 'AAA (safest) to D (default), rated by agencies', w: 'Determines interest rate. AAA companies borrow cheapest.', u: 'Debt & Bonds, Corporate Finance' },
+            { t: 'Duration', c: 'Debt & Bonds', d: 'Bond price sensitivity to interest rate changes.', f: 'Weighted avg time of cash flows', w: 'Higher duration = more price risk from rate changes.', u: 'Debt & Bonds' },
+            { t: 'Spread', c: 'Debt & Bonds', d: 'Difference between two interest rates.', f: 'Corporate Bond Yield − Government Bond Yield', w: 'Wider spread = more risk. Tracks economic confidence.', u: 'Debt & Bonds' },
+            { t: 'Callable Bond', c: 'Debt & Bonds', d: 'Issuer can repay early before maturity.', f: 'Usually at a premium to face value', w: 'Risk for investors — called when rates drop, losing high yield.', u: 'Debt & Bonds' },
+            // Real Estate
+            { t: 'Cap Rate', c: 'Real Estate', d: 'Property\'s return based on income.', f: 'Net Operating Income ÷ Property Value × 100', w: 'Higher cap rate = higher risk/return. Typical: 4-10%.', u: 'Real Estate' },
+            { t: 'NOI (Net Operating Income)', c: 'Real Estate', d: 'Income after operating expenses but before financing.', f: 'Gross Rental Income − Operating Expenses', w: 'Core measure of property profitability.', u: 'Real Estate' },
+            { t: 'Rental Yield', c: 'Real Estate', d: 'Annual rent relative to property value.', f: 'Annual Rent ÷ Property Value × 100', w: 'India average: 2-4%. Low globally but capital appreciation compensates.', u: 'Real Estate, Indian Market' },
+            { t: 'RERA', c: 'Real Estate', d: 'Real Estate Regulatory Authority (India).', f: 'Regulates builders, protects buyers, ensures transparency', w: 'Every project must be RERA-registered. Check before buying.', u: 'Real Estate, Indian Market' },
+            { t: 'Carpet Area vs Built-up Area', c: 'Real Estate', d: 'Usable area vs total construction area.', f: 'Carpet = wall-to-wall usable; Built-up includes walls; Super built-up includes common areas', w: 'Always compare prices on carpet area basis.', u: 'Real Estate, Indian Market' },
+            // Gold & Commodities
+            { t: 'Gold Standard', c: 'Gold & Commodities', d: 'Monetary system where currency backed by gold.', f: 'Historical — US abandoned in 1971 (Nixon Shock)', w: 'Gold still seen as ultimate safe haven and inflation hedge.', u: 'Gold & Commodities' },
+            { t: 'Spot Price', c: 'Gold & Commodities', d: 'Current market price for immediate delivery.', f: 'Real-time price on exchanges', w: 'Benchmark for all gold transactions globally.', u: 'Gold & Commodities' },
+            { t: 'Futures Contract', c: 'Gold & Commodities', d: 'Agreement to buy/sell at future date at set price.', f: 'Standardized contracts on exchanges (MCX in India)', w: 'Used for hedging and speculation. Leverage amplifies gains/losses.', u: 'Gold & Commodities, Public Markets' },
+            { t: 'Gold ETF', c: 'Gold & Commodities', d: 'Exchange-traded fund tracking gold price.', f: 'Each unit backed by physical gold', w: 'Easy way to invest in gold without storage hassles.', u: 'Gold & Commodities, Indian Market' },
+            // Corporate Finance
+            { t: 'EBITDA', c: 'Corporate Finance', d: 'Earnings Before Interest, Taxes, Depreciation & Amortization.', f: 'Revenue − Operating Expenses + D&A', w: 'Standard measure of operational profitability.', u: 'Corporate Finance, VC' },
+            { t: 'Free Cash Flow (FCF)', c: 'Corporate Finance', d: 'Cash generated after capital expenditures.', f: 'Operating Cash Flow − Capital Expenditures', w: 'True measure of cash available to shareholders.', u: 'Corporate Finance, Public Markets' },
+            { t: 'Return on Equity (ROE)', c: 'Corporate Finance', d: 'Profitability relative to shareholder equity.', f: 'Net Income ÷ Shareholders\' Equity × 100', w: 'Higher = better use of equity capital. Target: 15%+.', u: 'Corporate Finance, Public Markets' },
+            { t: 'Return on Assets (ROA)', c: 'Corporate Finance', d: 'How efficiently assets generate profits.', f: 'Net Income ÷ Total Assets × 100', w: 'Varies by industry. Asset-light businesses have higher ROA.', u: 'Corporate Finance' },
+            { t: 'Debt-to-Equity Ratio', c: 'Corporate Finance', d: 'Leverage — how much debt vs equity.', f: 'Total Debt ÷ Total Equity', w: 'Higher = more leveraged = more risk. Under 1 preferred.', u: 'Corporate Finance' },
+            { t: 'Working Capital', c: 'Corporate Finance', d: 'Short-term financial health measure.', f: 'Current Assets − Current Liabilities', w: 'Positive = can pay short-term obligations.', u: 'Corporate Finance, Accounting' },
+            { t: 'Current Ratio', c: 'Corporate Finance', d: 'Ability to pay short-term debts.', f: 'Current Assets ÷ Current Liabilities', w: 'Above 1.5 = healthy. Below 1 = potential liquidity crisis.', u: 'Corporate Finance, Accounting' },
+            // Accounting
+            { t: 'Balance Sheet', c: 'Accounting', d: 'Snapshot of assets, liabilities, and equity.', f: 'Assets = Liabilities + Equity (always balanced)', w: 'Foundation of financial reporting. Shows company health.', u: 'Accounting, All' },
+            { t: 'Income Statement (P&L)', c: 'Accounting', d: 'Revenue and expenses over a period.', f: 'Revenue − Expenses = Net Income', w: 'Shows profitability. Most-watched financial statement.', u: 'Accounting, All' },
+            { t: 'Cash Flow Statement', c: 'Accounting', d: 'Tracks actual cash in and out.', f: 'Operating + Investing + Financing Activities', w: 'Profitable companies can still run out of cash. This shows reality.', u: 'Accounting, All' },
+            { t: 'Accrual Accounting', c: 'Accounting', d: 'Record revenue when earned, not when cash received.', f: 'Revenue recognized at delivery, not payment', w: 'Standard method (GAAP/IFRS). Better matching of revenue to expenses.', u: 'Accounting' },
+            { t: 'Depreciation', c: 'Accounting', d: 'Spreading asset cost over its useful life.', f: 'Cost ÷ Useful Life (straight-line) or accelerated methods', w: 'Non-cash expense that reduces taxable income.', u: 'Accounting, Corporate Finance' },
+            { t: 'Accounts Receivable', c: 'Accounting', d: 'Money owed to you by customers.', f: 'Invoiced but unpaid amounts', w: 'High AR = slow collections = cash flow risk.', u: 'Accounting' },
+            { t: 'Accounts Payable', c: 'Accounting', d: 'Money you owe to suppliers.', f: 'Invoiced but unpaid bills', w: 'Longer AP terms = better for your cash flow.', u: 'Accounting' },
+            { t: 'Revenue Recognition', c: 'Accounting', d: 'Rules defining when revenue is recorded.', f: 'ASC 606 / IND AS 115 — 5-step model', w: 'Critical for SaaS — annual contracts recognized monthly.', u: 'Accounting, SaaS' },
+            // Working Capital
+            { t: 'Cash Conversion Cycle (CCC)', c: 'Working Capital', d: 'Days between paying suppliers and collecting from customers.', f: 'DIO + DSO − DPO', w: 'Shorter = healthier. Negative = excellent (Amazon model).', u: 'Working Capital, Corporate Finance' },
+            { t: 'Days Inventory Outstanding (DIO)', c: 'Working Capital', d: 'Average days to sell inventory.', f: '(Inventory ÷ COGS) × 365', w: 'Lower = faster inventory turnover = less cash tied up.', u: 'Working Capital' },
+            { t: 'Days Sales Outstanding (DSO)', c: 'Working Capital', d: 'Average days to collect receivables.', f: '(Accounts Receivable ÷ Revenue) × 365', w: 'Lower = faster collection = better cash flow.', u: 'Working Capital' },
+            { t: 'Days Payable Outstanding (DPO)', c: 'Working Capital', d: 'Average days to pay suppliers.', f: '(Accounts Payable ÷ COGS) × 365', w: 'Higher = you hold cash longer. But don\'t damage relationships.', u: 'Working Capital' },
+            { t: 'Inventory Turnover', c: 'Working Capital', d: 'How many times inventory sold and replaced.', f: 'COGS ÷ Average Inventory', w: 'Higher = more efficient. Low = overstocking.', u: 'Working Capital, Retail' },
+            // Shark Tank Investing
+            { t: 'Equity Deal', c: 'Shark Tank Investing', d: 'Investment for ownership percentage.', f: 'Investment ÷ Valuation = Equity %', w: 'Most common Shark Tank deal structure.', u: 'Shark Tank, Startup' },
+            { t: 'Royalty Deal', c: 'Shark Tank Investing', d: 'Investor gets % of revenue until paid back.', f: 'X% of revenue per unit sold until Y× return', w: 'Preserves equity but reduces margins. Good for product businesses.', u: 'Shark Tank' },
+            { t: 'Debt Deal', c: 'Shark Tank Investing', d: 'Loan with fixed repayment terms.', f: 'Principal + Interest repaid over set period', w: 'No equity dilution but creates financial obligation.', u: 'Shark Tank' },
+            { t: 'Ask vs Counter', c: 'Shark Tank Investing', d: 'Founder\'s initial ask vs investor\'s counteroffer.', f: 'Negotiation of valuation and terms', w: 'Be prepared for 2-3× more dilution than originally asked.', u: 'Shark Tank' },
+            { t: 'Revenue-based Valuation', c: 'Shark Tank Investing', d: 'Valuing company as multiple of current revenue.', f: 'Valuation = Annual Revenue × Multiple (typically 1-5×)', w: 'Common for early-stage consumer product businesses.', u: 'Shark Tank, Startup' },
+            { t: 'Profit Split', c: 'Shark Tank Investing', d: 'Sharing a percentage of profits with investor.', f: 'X% of net profits distributed periodically', w: 'Aligns incentives — investor makes money when you do.', u: 'Shark Tank' },
+            { t: 'Contingent Valuation', c: 'Shark Tank Investing', d: 'Valuation changes based on hitting milestones.', f: 'Lower valuation now + ratchet to higher if targets met', w: 'Bridges gap when founder and investor disagree on value.', u: 'Shark Tank, VC' },
+        ];
+
+        // ============================================================
+        // CORE CALCULATION ENGINE
+        // ============================================================
+        F.V = id => parseFloat(document.getElementById(id)?.value) || 0;
+
+        F.recalc = () => {
+            const mrr = F.V('i_mrr'), g = F.V('i_mrr_g') / 100, cust = F.V('i_cust'), gmv = F.V('i_gmv'), take = F.V('i_take') / 100;
+            const ndr = F.V('i_ndr'), cac = F.V('i_cac'), churn = F.V('i_churn') / 100, gm = F.V('i_gm') / 100;
+            const sm = F.V('i_sm'), newc = F.V('i_newc'), arpu_o = F.V('i_arpu');
+            const opex = F.V('i_opex'), cash = F.V('i_cash'), cogs = F.V('i_cogs'), da = F.V('i_da'), int_ = F.V('i_int'), tax = F.V('i_tax') / 100;
+            const pre = F.V('i_pre'), inv = F.V('i_inv'), arrg = F.V('i_arrg'), pm = F.V('i_pm');
+            const dio = F.V('i_dio'), dso = F.V('i_dso'), dpo = F.V('i_dpo');
+
+            const arpu = arpu_o > 0 ? arpu_o : (cust > 0 ? mrr / cust : 0);
+            const arr = mrr * 12;
+            const ltv = churn > 0 ? (arpu * gm) / churn : 0;
+            const ltvCac = cac > 0 ? ltv / cac : 0;
+            const cacPay = (arpu * gm) > 0 ? cac / (arpu * gm) : 0;
+            const burn = opex - mrr;
+            const runway = burn > 0 ? cash / burn : (mrr >= opex ? 999 : 0);
+            const ebitda = mrr - opex + da;
+            const postMoney = pre + inv;
+            const dilution = postMoney > 0 ? (inv / postMoney) * 100 : 0;
+            const r40 = arrg + pm;
+            const magic = sm > 0 ? ((mrr * g * 12 * 4) / (sm * 3)) : 0; // simplified
+            const ccc = dio + dso - dpo;
+            const takeRev = gmv * take;
+            const grossProfit = mrr - cogs;
+
+            F.state = { mrr, g, cust, arpu, arr, cac, ltv, ltvCac, cacPay, churn, gm, burn, runway, opex, cash, ebitda, postMoney, dilution, r40, magic, ndr, ccc, gmv, take, takeRev, da, int_, tax, pre, inv, arrg, pm, sm, newc, dio, dso, dpo, cogs, grossProfit };
+
+            F.renderDash();
+            F.renderCharts();
+            F.renderProj();
+        };
+
+        // ============================================================
+        // DASHBOARD RENDER
+        // ============================================================
+        F.renderDash = () => {
+            const s = F.state;
+            const metrics = [
+                { l: 'ARR', v: INR(s.arr), sub: 'Annual Recurring Revenue', cls: s.arr > 0 ? 'success' : '' },
+                { l: 'MRR', v: INR(s.mrr), sub: 'Monthly Recurring Revenue', cls: '' },
+                { l: 'ARPU', v: INR(s.arpu), sub: 'Avg Revenue Per User', cls: '' },
+                { l: 'CAC', v: INR(s.cac), sub: 'Customer Acquisition Cost', cls: '' },
+                { l: 'LTV', v: INR(s.ltv), sub: 'Customer Lifetime Value', cls: s.ltv > 0 ? 'success' : '' },
+                { l: 'LTV:CAC', v: s.ltvCac.toFixed(1) + '×', sub: s.ltvCac >= 3 ? 'Healthy' : 'Needs improvement', cls: s.ltvCac >= 3 ? 'success' : s.ltvCac < 1 ? 'danger' : 'warning' },
+                { l: 'Monthly Burn', v: INR(s.burn), sub: s.burn > 0 ? 'Burning cash' : 'Cash positive!', cls: s.burn > 0 ? 'danger' : 'success' },
+                { l: 'Runway', v: s.runway >= 999 ? '∞' : s.runway.toFixed(1) + ' mo', sub: s.runway < 6 ? '⚠️ Critical!' : s.runway < 12 ? 'Watch closely' : 'Healthy', cls: s.runway < 6 ? 'danger' : s.runway < 12 ? 'warning' : 'success' },
+                { l: 'EBITDA', v: INR(s.ebitda), sub: 'Operating Profitability', cls: s.ebitda >= 0 ? 'success' : 'danger' },
+                { l: 'Rule of 40', v: s.r40.toFixed(0), sub: s.r40 >= 40 ? 'Above benchmark' : 'Below 40 target', cls: s.r40 >= 40 ? 'success' : 'warning' },
+                { l: 'Gross Margin', v: PCT(s.gm * 100), sub: 'Revenue after COGS', cls: s.gm >= 0.7 ? 'success' : s.gm < 0.5 ? 'danger' : 'warning' },
+                { l: 'Post-money Val', v: INR(s.postMoney), sub: 'After investment', cls: '' },
+                { l: 'Dilution', v: PCT(s.dilution), sub: 'Equity given to investors', cls: s.dilution > 25 ? 'danger' : s.dilution > 15 ? 'warning' : 'success' },
+                { l: 'NDR', v: PCT(s.ndr, 0), sub: 'Net Dollar Retention', cls: s.ndr >= 120 ? 'success' : s.ndr < 100 ? 'danger' : 'warning' },
+                { l: 'CAC Payback', v: s.cacPay.toFixed(1) + ' mo', sub: s.cacPay <= 12 ? 'Healthy' : 'Too long', cls: s.cacPay <= 12 ? 'success' : 'danger' },
+                { l: 'Cash Cycle', v: s.ccc + ' days', sub: 'Cash Conversion Cycle', cls: s.ccc <= 30 ? 'success' : 'warning' },
+            ];
+            document.getElementById('dashMetrics').innerHTML = metrics.map(m =>
+                `<div class="mcard ${m.cls}"><div class="mlbl">${m.l}</div><div class="mval">${m.v}</div><div class="msub">${m.sub}</div></div>`
+            ).join('');
+
+            // Warnings
+            const w = [];
+            if (s.ltvCac < 1) w.push('⚠️ LTV:CAC below 1:1 — you lose money on every customer acquired');
+            if (s.runway < 6 && s.burn > 0) w.push('🚨 Less than 6 months runway — fundraise immediately');
+            if (s.burn > s.mrr * 0.5) w.push('🔥 Burn rate exceeds 50% of revenue — review expenses');
+            if (s.churn > 0.05) w.push('📉 Monthly churn >5% — focus on retention');
+            document.getElementById('warningBanners').innerHTML = w.map(x => `<div class="wbanner">${x}</div>`).join('');
+        };
+
+        // ============================================================
+        // CHARTS
+        // ============================================================
+        F.mkChart = (id, cfg) => {
+            if (F.charts[id]) F.charts[id].destroy();
+            const ctx = document.getElementById(id);
+            if (!ctx) return;
+            F.charts[id] = new Chart(ctx, cfg);
+        };
+
+        F.renderCharts = () => {
+            const s = F.state, months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const mrrProj = [], cashProj = [], burnProj = [];
+            let m = s.mrr, c = s.cash;
+            for (let i = 0; i < 12; i++) { mrrProj.push(m); const b = s.opex - m; burnProj.push(b); c -= b; cashProj.push(c); m *= (1 + s.g); }
+
+            // MRR
+            F.mkChart('cMRR', { type: 'line', data: { labels: months, datasets: [{ label: 'MRR', data: mrrProj, borderColor: '#6c5ce7', backgroundColor: 'rgba(108,92,231,.15)', fill: true, tension: .4 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#9090b0' } } }, scales: { y: { ticks: { color: '#606080', callback: v => INR(v) }, grid: { color: 'rgba(42,42,69,.4)' } }, x: { ticks: { color: '#606080' }, grid: { display: false } } } } });
+
+            // Runway
+            F.mkChart('cRunway', { type: 'line', data: { labels: months, datasets: [{ label: 'Cash Balance', data: cashProj, borderColor: '#00cec9', backgroundColor: 'rgba(0,206,201,.1)', fill: true, tension: .3 }, { label: 'Monthly Burn', data: burnProj, borderColor: '#ff6b6b', backgroundColor: 'rgba(255,107,107,.1)', fill: true, tension: .3 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#9090b0' } } }, scales: { y: { ticks: { color: '#606080', callback: v => INR(v) }, grid: { color: 'rgba(42,42,69,.4)' } }, x: { ticks: { color: '#606080' }, grid: { display: false } } } } });
+
+            // ARR 5Y
+            const arrY = []; let ay = s.arr; for (let i = 0; i < 5; i++) { arrY.push(ay); ay *= (1 + s.arrg / 100); }
+            F.mkChart('cARR5', { type: 'bar', data: { labels: ['Y1', 'Y2', 'Y3', 'Y4', 'Y5'], datasets: [{ label: 'ARR', data: arrY, backgroundColor: ['#6c5ce7', '#a29bfe', '#fd79a8', '#00cec9', '#fdcb6e'], borderRadius: 8 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { ticks: { color: '#606080', callback: v => INR(v) }, grid: { color: 'rgba(42,42,69,.4)' } }, x: { ticks: { color: '#606080' }, grid: { display: false } } } } });
+
+            // Rev vs Exp donut
+            F.mkChart('cRevExp', { type: 'doughnut', data: { labels: ['Revenue', 'Expenses'], datasets: [{ data: [s.mrr, s.opex], backgroundColor: ['#00cec9', '#ff6b6b'], borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#9090b0' } } } } });
+
+            // Burn vs NCF
+            const ncf = months.map((_, i) => mrrProj[i] - s.opex);
+            F.mkChart('cBurnCF', { type: 'bar', data: { labels: months, datasets: [{ label: 'Net Cash Flow', data: ncf, backgroundColor: ncf.map(v => v >= 0 ? 'rgba(0,206,201,.7)' : 'rgba(255,107,107,.7)'), borderRadius: 4 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#9090b0' } } }, scales: { y: { ticks: { color: '#606080', callback: v => INR(v) }, grid: { color: 'rgba(42,42,69,.4)' } }, x: { ticks: { color: '#606080' }, grid: { display: false } } } } });
+
+            // LTV:CAC
+            const bkts = ['<1×', '1-2×', '2-3×', '3-5×', '5×+'];
+            const bktV = [0, 0, 0, 0, 0]; const r = s.ltvCac; if (r < 1) bktV[0] = 1; else if (r < 2) bktV[1] = 1; else if (r < 3) bktV[2] = 1; else if (r < 5) bktV[3] = 1; else bktV[4] = 1;
+            F.mkChart('cLTVCAC', { type: 'bar', data: { labels: bkts, datasets: [{ label: 'Your Position', data: bktV.map(v => v ? s.ltvCac : 0), backgroundColor: ['#ff6b6b', '#fdcb6e', '#74b9ff', '#00cec9', '#55efc4'], borderRadius: 4 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { ticks: { color: '#606080' }, grid: { color: 'rgba(42,42,69,.4)' } }, x: { ticks: { color: '#606080' }, grid: { display: false } } } } });
+
+            // Dilution
+            const rounds = ['Pre-Seed', 'Seed', 'Series A', 'Series B', 'Series C'];
+            const dils = [100, 85, 70, 55, 42];
+            F.mkChart('cDilution', { type: 'line', data: { labels: rounds, datasets: [{ label: 'Founder Ownership %', data: dils, borderColor: '#fd79a8', backgroundColor: 'rgba(253,121,168,.15)', fill: true, tension: .3 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#9090b0' } } }, scales: { y: { min: 0, max: 100, ticks: { color: '#606080', callback: v => v + '%' }, grid: { color: 'rgba(42,42,69,.4)' } }, x: { ticks: { color: '#606080' }, grid: { display: false } } } } });
+
+            // Radar
+            const rScores = [Math.min(s.ltvCac / 5 * 100, 100), Math.min(s.gm * 100 / 85 * 100, 100), s.r40 >= 40 ? 100 : s.r40 / 40 * 100, Math.min(runway_score(s.runway), 100), s.ndr >= 120 ? 100 : s.ndr / 120 * 100, s.burn <= 0 ? 100 : Math.max(0, 100 - s.burn / s.mrr * 100)];
+            function runway_score(r) { if (r >= 24) return 100; if (r >= 12) return 75; if (r >= 6) return 50; return r / 6 * 50; }
+            F.mkChart('cRadar', { type: 'radar', data: { labels: ['LTV:CAC', 'Gross Margin', 'Rule of 40', 'Runway', 'NDR', 'Cash Efficiency'], datasets: [{ label: 'Your Startup', data: rScores, borderColor: '#6c5ce7', backgroundColor: 'rgba(108,92,231,.2)', pointBackgroundColor: '#6c5ce7' }, { label: 'Ideal', data: [100, 100, 100, 100, 100, 100], borderColor: 'rgba(0,206,201,.5)', backgroundColor: 'rgba(0,206,201,.05)', pointBackgroundColor: '#00cec9' }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#9090b0' } } }, scales: { r: { ticks: { display: false }, grid: { color: 'rgba(42,42,69,.4)' }, pointLabels: { color: '#9090b0', font: { size: 11 } } } } } });
+        };
+
+        // ============================================================
+        // PROJECTIONS
+        // ============================================================
+        F.showProj = (mode, btn) => {
+            F._projMode = mode;
+            document.querySelectorAll('.tabbtn').forEach(b => { if (b.parentElement === btn?.parentElement) b.classList.remove('active') });
+            if (btn) btn.classList.add('active');
+            F.renderProj();
+        };
+
+        F.renderProj = () => {
+            const s = F.state, mode = F._projMode;
+            let heads, rows;
+            if (mode === 'monthly') {
+                heads = ['Month', 'MRR', 'Revenue', 'Expenses', 'Net CF', 'Cumulative Cash', 'Customers'];
+                rows = []; let m = s.mrr, c = s.cash, cu = s.cust;
+                const mNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                for (let i = 0; i < 12; i++) { const ncf = m - s.opex; c += ncf; cu = Math.round(cu * (1 - s.churn) + s.newc); rows.push([mNames[i], INR(m), INR(m), INR(s.opex), INR(ncf), INR(c), NUM(cu)]); m *= (1 + s.g); }
+            } else if (mode === 'quarterly') {
+                heads = ['Quarter', 'MRR (End)', 'ARR', 'Quarterly Rev', 'Quarterly Exp', 'Net', 'Cash'];
+                rows = []; let m = s.mrr, c = s.cash;
+                for (let q = 1; q <= 8; q++) { let qr = 0; for (let j = 0; j < 3; j++) { qr += m; m *= (1 + s.g); } const qe = s.opex * 3; const n = qr - qe; c += n; rows.push(['Q' + q, INR(m), INR(m * 12), INR(qr), INR(qe), INR(n), INR(c)]); }
+            } else {
+                heads = ['Year', 'ARR', 'Revenue', 'Expenses', 'EBITDA', 'Cash', 'Customers'];
+                rows = []; let a = s.arr, c = s.cash, cu = s.cust;
+                for (let y = 1; y <= 5; y++) { const rev = a; const exp = s.opex * 12; const eb = rev - exp + s.da * 12; c += rev - exp; cu = Math.round(cu * (1 + (s.newc * 12 / cu || 0))); rows.push(['Y' + y, INR(a), INR(rev), INR(exp), INR(eb), INR(c), NUM(cu)]); a *= (1 + s.arrg / 100); }
+            }
+            document.getElementById('projHead').innerHTML = '<tr>' + heads.map(h => '<th>' + h + '</th>').join('') + '</tr>';
+            document.getElementById('projBody').innerHTML = rows.map(r => '<tr>' + r.map(c => '<td>' + c + '</td>').join('') + '</tr>').join('');
+        };
+
+        // ============================================================
+        // RETURNS CALCULATOR
+        // ============================================================
+        F.onInstChange = () => {
+            const inst = document.getElementById('r_inst').value;
+            if (F.RATES[inst]) document.getElementById('r_rate').value = F.RATES[inst].rate;
+            F.calcRet();
+        };
+
+        F.calcRet = () => {
+            const amt = F.V('r_amt'), ten = F.V('r_ten'), unit = document.getElementById('r_unit').value;
+            const rate = F.V('r_rate') / 100, comp = parseInt(document.getElementById('r_comp').value);
+            const fee = F.V('r_fee') / 100, inf = F.V('r_inf') / 100;
+
+            let years = ten;
+            if (unit === 'months') years = ten / 12;
+            if (unit === 'days') years = ten / 365;
+
+            const effRate = rate - fee;
+            const fv = amt * Math.pow(1 + effRate / comp, comp * years);
+            const totalReturn = fv - amt;
+            const cagr = Math.pow(fv / amt, 1 / years) - 1;
+            const eay = Math.pow(1 + effRate / comp, comp) - 1;
+            const realReturn = ((1 + cagr) / (1 + inf) - 1) * 100;
+            const inflAdj = amt * Math.pow(1 + inf, years);
+            const realFV = fv / Math.pow(1 + inf, years);
+
+            const res = [
+                { l: 'Final Value', v: INR(fv), sub: 'After ' + years.toFixed(1) + ' years', cls: 'success' },
+                { l: 'Total Return', v: INR(totalReturn), sub: PCT(totalReturn / amt * 100) + ' gain', cls: 'success' },
+                { l: 'CAGR', v: PCT(cagr * 100), sub: 'Compound Annual Growth', cls: cagr > inf ? 'success' : 'warning' },
+                { l: 'Effective Annual Yield', v: PCT(eay * 100), sub: 'After compounding', cls: '' },
+                { l: 'Inflation-Adjusted Value', v: INR(realFV), sub: 'Real purchasing power', cls: realReturn > 0 ? 'success' : 'danger' },
+                { l: 'Real Return', v: PCT(realReturn), sub: realReturn > 0 ? 'Beats inflation' : 'Loses to inflation', cls: realReturn > 0 ? 'success' : 'danger' },
+            ];
+            document.getElementById('retResults').innerHTML = res.map(m => `<div class="mcard ${m.cls}"><div class="mlbl">${m.l}</div><div class="mval">${m.v}</div><div class="msub">${m.sub}</div></div>`).join('');
+
+            // Growth curve
+            const pts = []; const lbls = [];
+            for (let i = 0; i <= Math.ceil(years); i++) { pts.push(amt * Math.pow(1 + effRate / comp, comp * i)); lbls.push('Y' + i); }
+            F.mkChart('cRetGrow', { type: 'line', data: { labels: lbls, datasets: [{ label: 'Portfolio Value', data: pts, borderColor: '#00cec9', backgroundColor: 'rgba(0,206,201,.15)', fill: true, tension: .3 }, { label: 'Inflation Line', data: lbls.map((_, i) => amt * Math.pow(1 + inf, i)), borderColor: '#ff6b6b', borderDash: [5, 5], fill: false, tension: .3 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#9090b0' } } }, scales: { y: { ticks: { color: '#606080', callback: v => INR(v) }, grid: { color: 'rgba(42,42,69,.4)' } }, x: { ticks: { color: '#606080' }, grid: { display: false } } } } });
+
+            // Compare all instruments
+            const instNames = [], instVals = [];
+            for (const [k, v] of Object.entries(F.RATES)) {
+                if (['inflation', 'ppf', 'nps', 'sgb'].includes(k)) continue;
+                instNames.push(v.name);
+                instVals.push(amt * Math.pow(1 + v.rate / 100, 5));
+            }
+            F.mkChart('cRetComp', { type: 'bar', data: { labels: instNames, datasets: [{ label: 'Value after 5Y', data: instVals, backgroundColor: ['#6c5ce7', '#a29bfe', '#74b9ff', '#00cec9', '#55efc4', '#fdcb6e', '#ffeaa7', '#fd79a8', '#ff6b6b', '#fab1a0'], borderRadius: 6 }] }, options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#606080', callback: v => INR(v) }, grid: { color: 'rgba(42,42,69,.4)' } }, y: { ticks: { color: '#9090b0', font: { size: 11 } }, grid: { display: false } } } } });
+        };
+
+        // ============================================================
+        // COHORT ANALYSIS
+        // ============================================================
+        F.addCohort = (name, cust, arpu, churn, gm) => {
+            const id = F.cohorts.length;
+            F.cohorts.push({ name: name || 'Cohort ' + (id + 1), cust: cust || 100, arpu: arpu || 2000, churn: churn || 3, gm: gm || 70 });
+            F.renderCohorts();
+        };
+
+        F.sampleCohorts = () => {
+            F.cohorts = [];
+            F.addCohort('Jan 2025', 100, 2000, 3, 70);
+            F.addCohort('Apr 2025', 150, 2200, 2.5, 72);
+            F.addCohort('Jul 2025', 200, 2500, 2, 75);
+            F.addCohort('Oct 2025', 250, 2800, 1.8, 78);
+            F.toast('Sample cohorts loaded', 'success');
+        };
+
+        F.removeCohort = i => { F.cohorts.splice(i, 1); F.renderCohorts(); };
+
+        F.updateCohort = (i, field, val) => { F.cohorts[i][field] = parseFloat(val) || 0; F.renderCohorts(); };
+
+        F.renderCohorts = () => {
+            const ci = document.getElementById('cohortInputs');
+            ci.innerHTML = F.cohorts.map((c, i) => `<div class="card" style="margin-bottom:.8rem"><div class="card-hdr"><div class="card-ttl">${c.name}</div><button class="btn btn-sm btn-dg" onclick="F.removeCohort(${i})">✕</button></div>
+  <div class="fgrid"><div class="fg"><label class="flbl">Customers</label><input class="finput" type="number" value="${c.cust}" oninput="F.updateCohort(${i},'cust',this.value)"></div>
+  <div class="fg"><label class="flbl">ARPU (₹)</label><input class="finput" type="number" value="${c.arpu}" oninput="F.updateCohort(${i},'arpu',this.value)"></div>
+  <div class="fg"><label class="flbl">Monthly Churn %</label><input class="finput" type="number" value="${c.churn}" step="0.1" oninput="F.updateCohort(${i},'churn',this.value)"></div>
+  <div class="fg"><label class="flbl">Gross Margin %</label><input class="finput" type="number" value="${c.gm}" step="0.1" oninput="F.updateCohort(${i},'gm',this.value)"></div></div></div>`).join('');
+
+            // Summary table
+            const body = document.getElementById('cohSumBody');
+            const cac = F.V('i_cac') || 5000;
+            body.innerHTML = F.cohorts.map(c => {
+                const ltv = (c.arpu * (c.gm / 100)) / (c.churn / 100);
+                const ratio = ltv / cac;
+                return `<tr><td>${c.name}</td><td>${c.cust}</td><td>${INR(c.arpu)}</td><td>${c.churn}%</td><td>${c.gm}%</td><td>${INR(ltv)}</td><td class="${ratio >= 3 ? '' : 'color:var(--danger)'}">${ratio.toFixed(1)}×</td></tr>`;
+            }).join('');
+
+            // Retention chart
+            const months = Array.from({ length: 24 }, (_, i) => 'M' + i);
+            const retDS = F.cohorts.map((c, i) => {
+                const clrs = ['#6c5ce7', '#00cec9', '#fd79a8', '#fdcb6e', '#74b9ff'];
+                const data = months.map((_, m) => 100 * Math.pow(1 - c.churn / 100, m));
+                return { label: c.name, data, borderColor: clrs[i % 5], tension: .3, fill: false };
+            });
+            F.mkChart('cCohRet', { type: 'line', data: { labels: months, datasets: retDS }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#9090b0' } } }, scales: { y: { min: 0, max: 100, ticks: { color: '#606080', callback: v => v + '%' }, grid: { color: 'rgba(42,42,69,.4)' } }, x: { ticks: { color: '#606080', maxTicksLimit: 12 }, grid: { display: false } } } } });
+
+            // Revenue chart
+            const revDS = F.cohorts.map((c, i) => {
+                const clrs = ['#6c5ce7', '#00cec9', '#fd79a8', '#fdcb6e', '#74b9ff'];
+                const data = months.map((_, m) => c.cust * Math.pow(1 - c.churn / 100, m) * c.arpu);
+                return { label: c.name, data, borderColor: clrs[i % 5], backgroundColor: clrs[i % 5] + '22', fill: true, tension: .3 };
+            });
+            F.mkChart('cCohRev', { type: 'line', data: { labels: months, datasets: revDS }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#9090b0' } } }, scales: { y: { ticks: { color: '#606080', callback: v => INR(v) }, grid: { color: 'rgba(42,42,69,.4)' } }, x: { ticks: { color: '#606080', maxTicksLimit: 12 }, grid: { display: false } } } } });
+        };
+
+        // ============================================================
+        // KNOWLEDGE BASE
+        // ============================================================
+        F.renderKB = () => {
+            const cats = [...new Set(F.KB.map(t => t.c))];
+            const sel = document.getElementById('kbCat');
+            sel.innerHTML = '<option value="all">All Categories</option>' + cats.map(c => '<option value="' + c + '">' + c + '</option>').join('');
+            document.getElementById('kbPills').innerHTML = cats.map(c => '<button class="fpill" onclick="F.filterKBCat(\'' + c + '\',this)">' + c + '</button>').join('');
+            F.filterKB();
+        };
+
+        F.filterKBCat = (cat, btn) => {
+            document.getElementById('kbCat').value = cat;
+            document.querySelectorAll('.fpill').forEach(p => p.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            F.filterKB();
+        };
+
+        F.filterKB = () => {
+            const q = (document.getElementById('kbSearch').value || '').toLowerCase();
+            const cat = document.getElementById('kbCat').value;
+            const filtered = F.KB.filter(t => {
+                if (cat !== 'all' && t.c !== cat) return false;
+                if (q && !t.t.toLowerCase().includes(q) && !t.d.toLowerCase().includes(q) && !t.c.toLowerCase().includes(q)) return false;
+                return true;
+            });
+            document.getElementById('kbResults').innerHTML = filtered.map(t =>
+                `<div class="tcard"><div class="tname">${t.t}</div><div class="tcat">${t.c}</div><div class="tdef">${t.d}</div>${t.f ? '<div class="tformula">' + t.f + '</div>' : ''}${t.w ? '<div class="timp">💡 ' + t.w + '</div>' : ''}${t.u ? '<div style="margin-top:4px;font-size:.7rem;color:var(--text-muted)">Used in: ' + t.u + '</div>' : ''}</div>`
+            ).join('');
+            document.getElementById('kbCount').textContent = 'Showing ' + filtered.length + ' of ' + F.KB.length + ' terms';
+        };
+
+        // ============================================================
+        // CHEAT SHEET
+        // ============================================================
+        F.renderCheat = () => {
+            document.getElementById('cheatGrid').innerHTML = F.CHEAT.map(c =>
+                `<div class="chcard"><div class="ch-abbr">${c.abbr}</div><div class="ch-name">${c.name}</div><div class="ch-form">${c.formula}</div><div class="ch-exp">${c.exp}</div><div class="ch-inv">🎯 ${c.inv}</div></div>`
+            ).join('');
+        };
+
+        // ============================================================
+        // MARKET RATES
+        // ============================================================
+        F.renderMarket = () => {
+            document.getElementById('marketGrid').innerHTML = Object.entries(F.RATES).map(([k, v]) =>
+                `<div class="rcard"><div class="r-icon">${v.icon}</div><div class="r-name">${v.name}</div>
+    <input type="number" class="finput" value="${v.rate}" step="0.01" style="text-align:center;font-size:1.1rem;font-weight:800;color:var(--success);margin-top:4px;padding:5px" onchange="F.RATES['${k}'].rate=parseFloat(this.value)">
+    <div class="r-sub">% p.a.</div></div>`
+            ).join('');
+
+            // Bank FD chart
+            const banks = ['SBI', 'HDFC', 'ICICI', 'Axis'];
+            const rates = [F.RATES.fd_sbi.rate, F.RATES.fd_hdfc.rate, F.RATES.fd_icici.rate, F.RATES.fd_axis.rate];
+            F.mkChart('cBankFD', { type: 'bar', data: { labels: banks, datasets: [{ label: 'FD Rate %', data: rates, backgroundColor: ['#6c5ce7', '#00cec9', '#fd79a8', '#fdcb6e'], borderRadius: 8 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { min: 6, ticks: { color: '#606080', callback: v => v + '%' }, grid: { color: 'rgba(42,42,69,.4)' } }, x: { ticks: { color: '#9090b0' }, grid: { display: false } } } } });
+        };
+
+        // ============================================================
+        // IMPORT / EXPORT
+        // ============================================================
+        F.handleImport = (e) => {
+            const file = e.target.files[0]; if (!file) return;
+            const log = document.getElementById('importLog');
+            log.innerHTML = '<div>📂 Reading: ' + file.name + '...</div>';
+            const reader = new FileReader();
+            reader.onload = ev => {
+                try {
+                    const wb = XLSX.read(ev.target.result, { type: 'array' });
+                    log.innerHTML += '<div>✅ Workbook loaded. Sheets: ' + wb.SheetNames.join(', ') + '</div>';
+                    // Parse Inputs
+                    if (wb.SheetNames.some(s => s.toLowerCase().includes('input'))) {
+                        const ws = wb.Sheets[wb.SheetNames.find(s => s.toLowerCase().includes('input'))];
+                        const data = XLSX.utils.sheet_to_json(ws, { header: 1 });
+                        const map = { 'Cash Balance': 'i_cash', 'Monthly Revenue': 'i_mrr', 'Monthly Expenses': 'i_opex', 'Customers': 'i_cust', 'CAC': 'i_cac', 'Churn': 'i_churn', 'Gross Margin': 'i_gm', 'Pre-money': 'i_pre', 'Investment': 'i_inv' };
+                        data.forEach(row => { if (row[0] && row[1]) { for (const [k, v] of Object.entries(map)) { if (row[0].toString().includes(k)) { const el = document.getElementById(v); if (el) { el.value = row[1]; log.innerHTML += '<div>✅ Set ' + k + ': ' + row[1] + '</div>'; } } } } });
+                        F.recalc();
+                    }
+                    log.innerHTML += '<div style="color:var(--success)">✅ Import complete!</div>';
+                    F.toast('Excel imported successfully', 'success');
+                } catch (err) { log.innerHTML += '<div style="color:var(--danger)">❌ Error: ' + err.message + '</div>'; F.toast('Import failed', 'error'); }
+            };
+            reader.readAsArrayBuffer(file);
+        };
+
+        F.exportJSON = () => {
+            const blob = new Blob([JSON.stringify(F.state, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ffos_data.json'; a.click();
+            F.toast('JSON exported', 'success');
+        };
+
+        F.exportCSV = () => {
+            let csv = 'Metric,Value\n';
+            for (const [k, v] of Object.entries(F.state)) csv += k + ',' + v + '\n';
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ffos_data.csv'; a.click();
+            F.toast('CSV exported', 'success');
+        };
+
+        F.exportMD = () => {
+            const s = F.state;
+            let md = '# FFOS — Financial Dashboard Export\n\n## Key Metrics\n\n';
+            md += '| Metric | Value |\n|--------|-------|\n';
+            md += '| ARR | ' + INR(s.arr) + ' |\n| MRR | ' + INR(s.mrr) + ' |\n| ARPU | ' + INR(s.arpu) + ' |\n';
+            md += '| LTV:CAC | ' + s.ltvCac.toFixed(1) + '× |\n| Burn | ' + INR(s.burn) + ' |\n| Runway | ' + s.runway.toFixed(1) + ' mo |\n';
+            md += '| Rule of 40 | ' + s.r40.toFixed(0) + ' |\n| Dilution | ' + PCT(s.dilution) + ' |\n';
+            const blob = new Blob([md], { type: 'text/markdown' });
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ffos_export.md'; a.click();
+            F.toast('Markdown exported', 'success');
+        };
+
+        F.exportPDF = async () => {
+            F.toast('Generating PDF...');
+            const dash = document.getElementById('page-dashboard');
+            dash.style.display = 'block';
+            try {
+                const canvas = await html2canvas(dash, { scale: 1.5, backgroundColor: '#0a0a0f', useCORS: true });
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF('l', 'mm', 'a4');
+                const w = pdf.internal.pageSize.getWidth(), h = pdf.internal.pageSize.getHeight();
+                pdf.addImage(canvas.toDataURL('image/jpeg', .9), 'JPEG', 0, 0, w, h);
+                pdf.save('ffos_dashboard.pdf');
+                F.toast('PDF exported!', 'success');
+            } catch (e) { F.toast('PDF failed: ' + e.message, 'error'); }
+        };
+
+        F.exportExcel = () => {
+            const wb = XLSX.utils.book_new();
+            // Inputs
+            const inp = [['Input', 'Value'], ['MRR', F.state.mrr], ['Customers', F.state.cust], ['CAC', F.state.cac], ['Churn %', F.state.churn * 100], ['Gross Margin %', F.state.gm * 100], ['OpEx', F.state.opex], ['Cash', F.state.cash], ['Pre-money', F.state.pre], ['Investment', F.state.inv]];
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(inp), 'Inputs');
+            // Dashboard
+            const dash = [['Metric', 'Value'], ['ARR', F.state.arr], ['MRR', F.state.mrr], ['ARPU', F.state.arpu], ['LTV', F.state.ltv], ['LTV:CAC', F.state.ltvCac], ['Burn', F.state.burn], ['Runway', F.state.runway], ['EBITDA', F.state.ebitda], ['Rule of 40', F.state.r40], ['Dilution %', F.state.dilution]];
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(dash), 'Dashboard');
+            // Terms
+            const terms = [['Term', 'Category', 'Definition', 'Formula', 'Importance', 'Used In'], ...F.KB.map(t => [t.t, t.c, t.d, t.f, t.w, t.u])];
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(terms), 'All Terms');
+            // Cheat
+            const cheat = [['Abbreviation', 'Name', 'Formula', 'Explanation', 'Why Investors Care'], ...F.CHEAT.map(c => [c.abbr, c.name, c.formula, c.exp, c.inv])];
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(cheat), 'Cheat Sheet');
+            // Market
+            const mkt = [['Instrument', 'Rate %'], ...Object.entries(F.RATES).map(([k, v]) => [v.name, v.rate])];
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(mkt), 'Market Rates');
+            // Cohorts
+            if (F.cohorts.length) {
+                const coh = [['Cohort', 'Customers', 'ARPU', 'Churn %', 'Gross Margin %', 'LTV'], ...F.cohorts.map(c => [c.name, c.cust, c.arpu, c.churn, c.gm, (c.arpu * (c.gm / 100)) / (c.churn / 100)])];
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(coh), 'Cohort LTV');
+            }
+            XLSX.writeFile(wb, 'ffos_v4_export.xlsx');
+            F.toast('Excel workbook exported!', 'success');
+        };
+
+        // ============================================================
+        // SAMPLE DATA & RESET
+        // ============================================================
+        F.loadSample = () => {
+            const d = { i_mrr: 850000, i_mrr_g: 15, i_cust: 340, i_gmv: 8500000, i_take: 10, i_ndr: 118, i_cac: 4200, i_churn: 2.5, i_gm: 75, i_sm: 350000, i_newc: 35, i_arpu: 0, i_opex: 1100000, i_cash: 12000000, i_cogs: 212500, i_da: 25000, i_int: 8000, i_tax: 25, i_pre: 80000000, i_inv: 15000000, i_arrg: 140, i_pm: -8, i_dio: 25, i_dso: 35, i_dpo: 40 };
+            for (const [k, v] of Object.entries(d)) { const el = document.getElementById(k); if (el) el.value = v; }
+            F.recalc(); F.toast('Sample data loaded — a Series A SaaS startup', 'success');
+        };
+
+        F.resetDefaults = () => {
+            const d = { i_mrr: 500000, i_mrr_g: 12, i_cust: 200, i_gmv: 5000000, i_take: 10, i_ndr: 115, i_cac: 5000, i_churn: 3, i_gm: 72, i_sm: 300000, i_newc: 25, i_arpu: 0, i_opex: 800000, i_cash: 5000000, i_cogs: 140000, i_da: 20000, i_int: 5000, i_tax: 25, i_pre: 50000000, i_inv: 10000000, i_arrg: 120, i_pm: -15, i_dio: 30, i_dso: 45, i_dpo: 30 };
+            for (const [k, v] of Object.entries(d)) { const el = document.getElementById(k); if (el) el.value = v; }
+            F.recalc(); F.toast('Reset to defaults', 'success');
+        };
+
+        // ============================================================
+        // NAVIGATION & THEME
+        // ============================================================
+        F.initNav = () => {
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                    const pg = document.getElementById('page-' + tab.dataset.page);
+                    if (pg) pg.classList.add('active');
+                    // Close mobile menu
+                    document.getElementById('mobileOverlay').style.display = 'none';
+                });
+            });
+
+            document.getElementById('themeToggle').addEventListener('click', () => {
+                const html = document.documentElement;
+                const isDark = html.getAttribute('data-theme') === 'dark';
+                html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+                document.getElementById('themeToggle').textContent = isDark ? '☀️' : '🌙';
+            });
+
+            // Mobile menu
+            document.getElementById('mobileMenu').addEventListener('click', () => {
+                const ov = document.getElementById('mobileOverlay');
+                if (ov.style.display === 'none') {
+                    ov.style.display = 'block';
+                    const list = document.getElementById('mobileNavList');
+                    list.innerHTML = '';
+                    document.querySelectorAll('.nav-tab').forEach(t => {
+                        const btn = document.createElement('button');
+                        btn.className = 'btn btn-s'; btn.style.width = '100%'; btn.style.justifyContent = 'flex-start';
+                        btn.textContent = t.textContent;
+                        btn.onclick = () => { t.click(); ov.style.display = 'none'; };
+                        list.appendChild(btn);
+                    });
+                } else { ov.style.display = 'none'; }
+            });
+        };
+
+        // ============================================================
+        // INIT
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            F.initNav();
+            F.recalc();
+            F.calcRet();
+            F.renderKB();
+            F.renderCheat();
+            F.renderMarket();
+            F.sampleCohorts();
+            F.toast('FFOS v4.0 initialized — Founder Financial Operating System', 'success');
+        });
+    </script>
+</body>
+
+</html>
