@@ -1,1 +1,5 @@
 nah-to-upload-debug/
+
+.venv/
+
+investments.json
